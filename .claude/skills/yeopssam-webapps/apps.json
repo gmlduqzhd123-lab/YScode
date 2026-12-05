@@ -362,6 +362,14 @@
       "mode": "static"
     },
     {
+      "name": "초등승진 대백과",
+      "repo": "Up",
+      "dir": "up",
+      "serve": "Up",
+      "root": "docs",
+      "mode": "static"
+    },
+    {
       "name": "마지막 방송까지 8분",
       "repo": "Last-Broad",
       "dir": "last-broad",
