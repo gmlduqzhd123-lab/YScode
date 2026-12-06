@@ -370,6 +370,15 @@
       "mode": "static"
     },
     {
+      "name": "연구대회 작업실",
+      "repo": "Research",
+      "dir": "research",
+      "serve": "Research",
+      "build": "npm ci && npm run build",
+      "root": "dist",
+      "mode": "static"
+    },
+    {
       "name": "마지막 방송까지 8분",
       "repo": "Last-Broad",
       "dir": "last-broad",
