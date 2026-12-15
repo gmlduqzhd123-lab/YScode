@@ -395,6 +395,13 @@
       "mode": "static"
     },
     {
+      "name": "2050 뒤틀린 여수",
+      "repo": "2050ys",
+      "dir": "2050ys",
+      "serve": "2050ys",
+      "mode": "static"
+    },
+    {
       "name": "엽떡스쿨",
       "repo": "YD_School",
       "dir": "yd_school",
