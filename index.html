@@ -611,13 +611,14 @@
         .shelf-row .card-foot:has(.badge-local) { display: flex; }
         @media (max-width: 600px) { .shelf-row { grid-auto-columns: 78%; gap: 14px; } }
 
-        /* 분류 줄: 천천히 끝없이 흐름 (같은 카드를 한 번 더 이어 붙여 고리처럼). 줄마다 방향을 번갈아 */
-        .shelf-flow { --gap: 18px; overflow: hidden; padding: 4px 0 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-        .shelf-row.shelf-track { display: flex !important; gap: var(--gap); width: max-content; overflow: visible; scroll-snap-type: none; padding: 0; animation: shelf-flow var(--flow, 120s) linear infinite; }
+        /* 분류 줄: 천천히 끝없이 흐름 (같은 카드를 한 번 더 이어 붙여 고리처럼). 줄마다 방향을 번갈아.
+           실제 가로 스크롤이라 손가락·트랙패드·‹ › 버튼·마우스 끌기로 직접 넘길 수 있음 */
+        .shelf-flow { --gap: 18px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; padding: 4px 0 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+        .shelf-flow::-webkit-scrollbar { display: none; }
+        .shelf-flow.dragging { cursor: grabbing; user-select: none; }
+        .shelf-row.shelf-track { display: flex !important; gap: var(--gap); width: max-content; overflow: visible; scroll-snap-type: none; padding: 0; }
         .shelf-track > .card { width: clamp(240px, 25vw, 300px); flex: none; }
-        .shelf-flow.rev .shelf-track { animation-direction: reverse; }
-        @keyframes shelf-flow { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
-        .shelf-flow:hover .shelf-track, .shelf-flow:focus-within .shelf-track, .shelf-flow.hold .shelf-track { animation-play-state: paused; }
+        .section-head .shelf-live + .shelf-nav { margin-left: 6px; }
         .section-head .shelf-live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #b08d4f; white-space: nowrap; }
         .dark .section-head .shelf-live { color: #d8c39a; }
         .shelf-live b { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: shelf-blink 2s ease-in-out infinite; }
@@ -1503,13 +1504,120 @@
         // 줄마다 빠르기(1초에 몇 px)를 조금씩 다르게: 수업용·업무용·여가용·기타
         const FLOW_SPEED = { '수업용': 26, '업무용': 22, '여가용': 28, '기타': 20 };
         const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        // 흐르는 속도를 1초에 약 26px로 맞춤(카드 수가 바뀌어도 같은 빠르기)
-        function setFlowSpeed(track) {
-            const half = track.scrollWidth / 2;
-            const pxPerSec = Number(track.dataset.speed) || 24;
-            if (half > 0) track.style.setProperty('--flow', `${(half / pxPerSec).toFixed(1)}s`);
+        // 흐르는 줄: 한 프레임마다 가로 스크롤 위치를 조금씩 옮김. 사람이 직접 넘기면 2.5초 쉬었다가 그 자리에서 다시 흐름
+        const FLOWS = [];
+        let flowLast = 0, flowRunning = false;
+        function flowLoop(t) {
+            const dt = Math.min(50, flowLast ? t - flowLast : 16) / 1000;
+            flowLast = t;
+            for (let i = FLOWS.length - 1; i >= 0; i--) {
+                const st = FLOWS[i];
+                if (!st.flow.isConnected) { FLOWS.splice(i, 1); continue; }
+                if (!st.period) st.measure();
+                if (!st.period || !st.visible || st.hover || st.focus || st.drag || t < st.userUntil) continue;
+                st.pos += st.dir * st.speed * dt;
+                if (st.pos >= st.period) st.pos -= st.period;
+                if (st.pos < 0) st.pos += st.period;
+                st.flow.scrollLeft = st.pos;
+            }
+            requestAnimationFrame(flowLoop);
         }
-        window.addEventListener('resize', () => document.querySelectorAll('.shelf-track').forEach(setFlowSpeed));
+        window.addEventListener('resize', () => FLOWS.forEach(st => { st.period = 0; }));
+
+        function startFlow(flow, track, speed, dir, nav) {
+            const st = { flow, speed, dir, pos: 0, period: 0, visible: true, hover: false, focus: false, drag: null, userUntil: 0 };
+            // 한 바퀴 길이 = 복사본 첫 카드까지의 거리
+            st.measure = () => {
+                const n = track.children.length / 2;
+                st.period = n ? track.children[n].offsetLeft - track.children[0].offsetLeft : 0;
+            };
+            const hold = (ms = 2500) => { st.userUntil = Math.max(st.userUntil, performance.now() + ms); };
+            const maxScroll = () => flow.scrollWidth - flow.clientWidth;
+            // 끝에 닿으면 한 바퀴만큼 옮겨서 끝없이 이어지게(보이는 모습은 똑같음)
+            const wrapAt = (v) => {
+                if (!st.period) st.measure();
+                if (v <= 0) return v + st.period;
+                if (v >= maxScroll() - 1) return v - st.period;
+                return v;
+            };
+            flow.addEventListener('scroll', () => {
+                if (performance.now() >= st.userUntil) return; // 자동으로 움직인 것
+                hold(1500);
+                const v = wrapAt(flow.scrollLeft);
+                if (v !== flow.scrollLeft) flow.scrollLeft = v;
+                st.pos = v;
+            }, { passive: true });
+            flow.addEventListener('touchstart', () => hold(), { passive: true });
+            flow.addEventListener('wheel', () => hold(), { passive: true });
+            flow.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') st.hover = true; });
+            flow.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') st.hover = false; });
+            flow.addEventListener('focusin', () => { st.focus = true; });
+            flow.addEventListener('focusout', () => { st.focus = false; });
+            // ‹ › 버튼·화살표 키: 화면 한 폭씩
+            const page = (d) => {
+                hold();
+                if (!st.period) st.measure();
+                const step = flow.clientWidth * 0.9 * d;
+                if (flow.scrollLeft + step < 0) flow.scrollLeft += st.period;
+                else if (flow.scrollLeft + step > maxScroll()) flow.scrollLeft -= st.period;
+                st.pos = flow.scrollLeft;
+                flow.scrollBy({ left: step, behavior: 'smooth' });
+            };
+            nav.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => page(Number(btn.dataset.dir))));
+            flow.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') { e.preventDefault(); page(1); }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); page(-1); }
+            });
+            // PC: 마우스로 잡아 끌어 넘기기 (끌었을 때는 카드가 열리지 않게)
+            let justDragged = false;
+            flow.addEventListener('dragstart', (e) => e.preventDefault());
+            flow.addEventListener('pointerdown', (e) => {
+                hold();
+                if (e.pointerType === 'mouse' && e.button === 0) st.drag = { x: e.clientX, sl: flow.scrollLeft, moved: false, id: e.pointerId };
+            });
+            flow.addEventListener('pointermove', (e) => {
+                const d = st.drag;
+                if (!d || e.pointerId !== d.id) return;
+                const dx = e.clientX - d.x;
+                if (!d.moved && Math.abs(dx) > 5) { d.moved = true; flow.setPointerCapture(e.pointerId); flow.classList.add('dragging'); }
+                if (!d.moved) return;
+                hold();
+                let v = d.sl - dx;
+                const w = wrapAt(v);
+                if (w !== v) { d.sl += w - v; v = w; }
+                flow.scrollLeft = v;
+                st.pos = v;
+            });
+            const endDrag = () => {
+                if (!st.drag) return;
+                justDragged = st.drag.moved;
+                st.drag = null;
+                flow.classList.remove('dragging');
+                hold();
+                setTimeout(() => { justDragged = false; }, 0);
+            };
+            flow.addEventListener('pointerup', endDrag);
+            flow.addEventListener('pointercancel', endDrag);
+            flow.addEventListener('lostpointercapture', endDrag);
+            flow.addEventListener('click', (e) => { if (justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver((es) => { st.visible = es[0].isIntersecting; }).observe(flow);
+            }
+            FLOWS.push(st);
+            if (!flowRunning) { flowRunning = true; requestAnimationFrame(flowLoop); }
+        }
+
+        function makeShelfNav(cat) {
+            const nav = el('div', 'shelf-nav');
+            [['‹', -1, '이전'], ['›', 1, '다음']].forEach(([t, d, label]) => {
+                const b = el('button', '', t);
+                b.type = 'button';
+                b.dataset.dir = d;
+                b.setAttribute('aria-label', `${cat} ${label}`);
+                nav.appendChild(b);
+            });
+            return nav;
+        }
 
         function renderSection(container, cat, apps, startIndex) {
             const section = el('section', 'section');
@@ -1526,12 +1634,12 @@
             if (currentFilter === '전체' && !REDUCED_MOTION && apps.length > 3) {
                 const live = el('span', 'shelf-live');
                 live.append(el('b'), '천천히 흐르는 중');
-                head.appendChild(live);
+                const nav = makeShelfNav(cat);
+                head.append(live, nav);
                 const flow = el('div', 'shelf-flow');
-                if (CATEGORIES.indexOf(cat) % 2 === 1) flow.classList.add('rev');
+                flow.tabIndex = 0;
+                flow.setAttribute('aria-label', `${cat} 앱 목록 (화살표 키로 넘기기)`);
                 const track = el('div', 'grid shelf-row shelf-track');
-                track.setAttribute('aria-label', `${cat} 앱 목록`);
-                track.dataset.speed = FLOW_SPEED[cat] || 24;
                 const addCards = (copy) => ordered.forEach((app, i) => {
                     const card = createCard(app, startIndex + i);
                     card.classList.add('in');
@@ -1546,12 +1654,9 @@
                 addCards(false);
                 addCards(true);
                 flow.appendChild(track);
-                // 손가락으로 누르고 있는 동안 멈춤
-                flow.addEventListener('pointerdown', () => flow.classList.add('hold'));
-                ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => flow.addEventListener(t, () => flow.classList.remove('hold')));
                 section.appendChild(flow);
                 container.appendChild(section);
-                requestAnimationFrame(() => setFlowSpeed(track));
+                startFlow(flow, track, FLOW_SPEED[cat] || 24, CATEGORIES.indexOf(cat) % 2 === 1 ? -1 : 1, nav);
                 return;
             }
             // 전체 보기에서는 분류별로 옆으로 넘기는 줄(쇼케이스), 한 분류만 볼 때는 바둑판
