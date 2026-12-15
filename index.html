@@ -531,6 +531,65 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
+
+        /* ---------- 쇼케이스 (2026-12) : 추천 배너 + 분류별 가로 줄 ---------- */
+        .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: end; gap: 24px 56px; padding: 64px 0 36px; }
+        @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 18px; padding: 40px 0 24px; } }
+        .hero .eyebrow { margin: 0 0 10px; font-family: var(--serif); font-style: italic; font-size: 22px; color: #b08d4f; letter-spacing: -0.01em; }
+        .dark .hero .eyebrow { color: #d8c39a; }
+        .hero h1 { font-size: clamp(34px, 5.4vw, 72px); line-height: 1.1; letter-spacing: -0.03em; }
+        .hero-side .lead { margin: 0; padding-left: 18px; border-left: 1px solid #b08d4f; font-size: 15px; }
+        .dark .hero-side .lead { border-left-color: #d8c39a; }
+
+        .feature { margin-bottom: 8px; }
+        .feature .slides { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px; }
+        .feature .slides::-webkit-scrollbar, .shelf-row::-webkit-scrollbar { display: none; }
+        .slide {
+            scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center;
+            gap: clamp(22px, 4.5vw, 64px); padding: clamp(22px, 4vw, 52px); border-radius: 24px;
+            background: radial-gradient(120% 120% at 100% 0, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%), var(--surface);
+            border: 1px solid var(--line); box-shadow: var(--shadow);
+        }
+        .slide-art { grid-column: 2; grid-row: 1; display: block; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px -32px rgba(0,0,0,.55), 0 0 0 1px var(--line-2); }
+        .slide-art { align-self: center; }
+        .slide-art img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; transition: transform .6s var(--ease); }
+        .slide-art:hover img { transform: scale(1.03); }
+        .slide-text { grid-column: 1; grid-row: 1; }
+        .slide-text small { font-family: var(--serif); font-style: italic; font-size: 18px; color: #b08d4f; }
+        .dark .slide-text small { color: #d8c39a; }
+        .slide-text h2 { margin: 8px 0 12px; font-family: var(--title); font-size: clamp(26px, 3.6vw, 46px); line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; word-break: keep-all; }
+        .slide-text p { margin: 0 0 22px; color: var(--ink-2); font-size: 15px; line-height: 1.65; word-break: keep-all; }
+        .slide-go { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700; }
+        .dots { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+        .dots button { position: relative; width: 22px; height: 2px; padding: 0; border: 0; background: var(--line-2); transition: width .3s, background .3s; }
+        .dots button::after { content: ''; position: absolute; inset: -10px 0; }
+        .dots button[aria-current="true"] { width: 42px; background: var(--ink); }
+        @media (max-width: 760px) {
+            .slide { grid-template-columns: 1fr; gap: 18px; padding: 16px 16px 22px; }
+            .slide-art { grid-column: 1; grid-row: 1; }
+            .slide-text { grid-column: 1; grid-row: 2; }
+        }
+
+        .section-head .shelf-nav { display: flex; gap: 8px; margin-left: auto; }
+        .shelf-nav button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--ink); display: grid; place-items: center; font-size: 16px; }
+        .shelf-nav button:hover { background: var(--surface); }
+        @media (max-width: 600px) { .shelf-nav { display: none !important; } }
+        .shelf-row {
+            display: grid !important; grid-auto-flow: column; grid-template-columns: none !important; grid-auto-columns: clamp(240px, 25vw, 300px);
+            gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 2px 10px;
+        }
+        .shelf-row > .card { grid-column: auto !important; grid-row: auto !important; scroll-snap-align: start; background: none; border: 0; box-shadow: none; overflow: visible; }
+        .shelf-row > .card::before { display: none; }
+        .shelf-row > .card:hover { transform: none; box-shadow: none; }
+        .shelf-row .cover { border-radius: 16px; border: 0; box-shadow: 0 0 0 1px var(--line-2); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+        .shelf-row .card:hover .cover { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--line-2), 0 22px 40px -26px color-mix(in srgb, var(--c) 80%, #000); }
+        .shelf-row .card:hover .cover img { transform: none; }
+        .shelf-row .card-body { padding: 12px 2px 0; }
+        .shelf-row .card-title { font-size: 16px; margin-bottom: 3px; }
+        .shelf-row .card-desc { font-size: 13.5px; }
+        .shelf-row .card-foot { display: none; }
+        .shelf-row .card-foot:has(.badge-local) { display: flex; }
+        @media (max-width: 600px) { .shelf-row { grid-auto-columns: 78%; gap: 14px; } }
     </style>
 </head>
 <body>
@@ -576,20 +635,21 @@
     <main class="wrap" style="flex-grow:1">
         <section class="hero">
           <div class="hero-text">
-            <h1>수업과 일상을 바꾸는<br><span class="grad">작은 웹앱들</span> <span class="serif">made with vibe.</span></h1>
+            <p class="eyebrow">made with vibe.</p>
+            <h1>수업과 일상을 바꾸는<br><span class="grad">작은 웹앱들</span></h1>
+          </div>
+          <div class="hero-side">
             <p class="lead">현직 초등교사 엽쌤이 교실과 생활 속 불편함을 해결하려고 바이브 코딩으로 직접 만든 웹앱이에요. 설치 없이 누르면 바로 열립니다.</p>
             <div class="admin-bar admin-only hidden">
                 <button type="button" class="btn-primary" onclick="toggleModal('add-app-modal')">새로운 앱 등록하기</button>
                 <span>관리자 모드 · 여기서 추가한 앱은 이 브라우저에만 저장됩니다</span>
             </div>
           </div>
-          <div class="showcase" aria-hidden="true">
-            <div class="showcase-inner">
-              <div class="shot s1"><img src="covers/for-teacher.jpg?v=20261009b" alt="" width="1200" height="630"></div>
-              <div class="shot s3"><img src="covers/destiny.jpg?v=20261019" alt="" width="1200" height="630"></div>
-              <div class="shot s2"><img src="covers/asian-game.jpg?v=20261009b" alt="" width="1200" height="630"></div>
-            </div>
-          </div>
+        </section>
+
+        <section id="feature" class="feature" aria-label="이번 주 추천 앱">
+            <div id="feature-slides" class="slides" tabindex="0"></div>
+            <div id="feature-dots" class="dots"></div>
         </section>
 
         <div class="toolbar">
@@ -960,6 +1020,7 @@
             },
             {
                 id: 'math-bridge',
+                pick: true,
                 cover: 'covers/math-bridge.jpg',
                 accent: '#00a389',
                 name: '수다리 · 다섯 세계의 모험',
@@ -1091,6 +1152,7 @@
             },
             {
                 id: 'up',
+                pick: true,
                 cover: 'covers/up.jpg',
                 accent: '#16a34a',
                 name: '초등승진 대백과',
@@ -1412,6 +1474,25 @@
             section.appendChild(head);
 
             const grid = el('div', 'grid');
+            // 전체 보기에서는 분류별로 옆으로 넘기는 줄(쇼케이스), 한 분류만 볼 때는 바둑판
+            if (currentFilter === '전체') {
+                grid.classList.add('shelf-row');
+                grid.tabIndex = 0;
+                grid.setAttribute('aria-label', `${cat} 앱 목록`);
+                const nav = el('div', 'shelf-nav');
+                [['‹', -1, '이전'], ['›', 1, '다음']].forEach(([t, d, label]) => {
+                    const b = el('button', '', t);
+                    b.type = 'button';
+                    b.setAttribute('aria-label', `${cat} ${label}`);
+                    b.addEventListener('click', () => grid.scrollBy({ left: grid.clientWidth * 0.9 * d, behavior: 'smooth' }));
+                    nav.appendChild(b);
+                });
+                head.appendChild(nav);
+                grid.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowRight') grid.scrollBy({ left: grid.clientWidth * 0.9, behavior: 'smooth' });
+                    if (e.key === 'ArrowLeft') grid.scrollBy({ left: -grid.clientWidth * 0.9, behavior: 'smooth' });
+                });
+            }
             const ordered = [...apps.filter(a => a.featured), ...apps.filter(a => !a.featured)];
             ordered.forEach((app, i) => {
                 const card = createCard(app, startIndex + i);
@@ -1472,13 +1553,58 @@
             observeCards();
         }
 
+        // 맨 위 추천 배너: featured·pick 앱을 넘겨 보기
+        function renderFeature() {
+            const box = document.getElementById('feature');
+            const slides = document.getElementById('feature-slides');
+            const dots = document.getElementById('feature-dots');
+            box.classList.toggle('hidden', currentFilter !== '전체' || !!query.trim());
+            if (slides.childElementCount) return;
+            const picks = PUBLISHED_APPS.filter(a => a.cover && (a.featured || a.pick));
+            picks.forEach((app, i) => {
+                const slide = el('article', 'slide');
+                slide.style.setProperty('--c', app.accent || categoryColors[app.category]);
+                const art = el('a', 'slide-art');
+                art.href = app.url; art.target = '_blank'; art.rel = 'noopener noreferrer';
+                art.setAttribute('aria-label', `${app.name} 열기`);
+                const img = el('img');
+                img.src = `${app.cover}?v=${COVER_VERSION}`; img.alt = ''; img.width = 1200; img.height = 630;
+                img.loading = i === 0 ? 'eager' : 'lazy'; img.decoding = 'async';
+                art.appendChild(img);
+                const text = el('div', 'slide-text');
+                text.append(el('small', '', `Editor's pick · ${app.category}`), el('h2', '', app.name), el('p', '', app.desc));
+                const go = el('a', 'slide-go', '지금 열기 →');
+                go.href = app.url; go.target = '_blank'; go.rel = 'noopener noreferrer';
+                text.appendChild(go);
+                slide.append(art, text);
+                slides.appendChild(slide);
+                const dot = el('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `${i + 1}번째 추천`);
+                dot.setAttribute('aria-current', String(i === 0));
+                dot.addEventListener('click', () => slides.scrollTo({ left: i * slides.clientWidth, behavior: 'smooth' }));
+                dots.appendChild(dot);
+            });
+            slides.addEventListener('scroll', () => {
+                const i = Math.round(slides.scrollLeft / slides.clientWidth);
+                [...dots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+            }, { passive: true });
+            slides.addEventListener('keydown', (e) => {
+                const n = slides.childElementCount, i = Math.round(slides.scrollLeft / slides.clientWidth);
+                const to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : -1;
+                if (to >= 0) slides.scrollTo({ left: to * slides.clientWidth, behavior: 'smooth' });
+            });
+        }
+
         function render() {
             renderFilters();
+            renderFeature();
             renderApps();
         }
 
         document.getElementById('search').addEventListener('input', (e) => {
             query = e.target.value;
+            renderFeature();
             renderApps();
         });
 
