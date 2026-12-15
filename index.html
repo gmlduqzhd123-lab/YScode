@@ -542,28 +542,48 @@
         .dark .hero-side .lead { border-left-color: #d8c39a; }
 
         .feature { margin-bottom: 8px; }
-        .feature .slides { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px; }
-        .feature .slides::-webkit-scrollbar, .shelf-row::-webkit-scrollbar { display: none; }
+        /* 추천 배너: 6초마다 겹쳐 바뀜(크로스페이드). 슬라이드는 한 칸에 겹쳐 둠 */
+        .feature { --feature-dur: 6s; }
+        .feature .slides { position: relative; display: grid; border-radius: 24px; touch-action: pan-y; }
+        .shelf-row::-webkit-scrollbar { display: none; }
         .slide {
-            scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center;
+            grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center;
             gap: clamp(22px, 4.5vw, 64px); padding: clamp(22px, 4vw, 52px); border-radius: 24px;
             background: radial-gradient(120% 120% at 100% 0, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%), var(--surface);
             border: 1px solid var(--line); box-shadow: var(--shadow);
+            opacity: 0; visibility: hidden; transition: opacity .9s var(--ease), visibility 0s .9s;
         }
+        .slide.on { opacity: 1; visibility: visible; transition: opacity .9s var(--ease), visibility 0s; }
         .slide-art { grid-column: 2; grid-row: 1; display: block; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px -32px rgba(0,0,0,.55), 0 0 0 1px var(--line-2); }
         .slide-art { align-self: center; }
-        .slide-art img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; transition: transform .6s var(--ease); }
-        .slide-art:hover img { transform: scale(1.03); }
+        .slide-art img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; transform: scale(1.06); transition: transform 6.5s linear; }
+        .slide.on .slide-art img { transform: scale(1); }
         .slide-text { grid-column: 1; grid-row: 1; }
+        .slide-text > * { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+        .slide.on .slide-text > * { opacity: 1; transform: none; }
+        .slide.on .slide-text > :nth-child(2) { transition-delay: .08s; }
+        .slide.on .slide-text > :nth-child(3) { transition-delay: .16s; }
+        .slide.on .slide-text > :nth-child(4) { transition-delay: .24s; }
         .slide-text small { font-family: var(--serif); font-style: italic; font-size: 18px; color: #b08d4f; }
         .dark .slide-text small { color: #d8c39a; }
         .slide-text h2 { margin: 8px 0 12px; font-family: var(--title); font-size: clamp(26px, 3.6vw, 46px); line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; word-break: keep-all; }
         .slide-text p { margin: 0 0 22px; color: var(--ink-2); font-size: 15px; line-height: 1.65; word-break: keep-all; }
         .slide-go { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700; }
-        .dots { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
-        .dots button { position: relative; width: 22px; height: 2px; padding: 0; border: 0; background: var(--line-2); transition: width .3s, background .3s; }
-        .dots button::after { content: ''; position: absolute; inset: -10px 0; }
-        .dots button[aria-current="true"] { width: 42px; background: var(--ink); }
+        .feature-bar { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
+        .dots { display: flex; gap: 8px; }
+        .dots button { position: relative; width: 34px; height: 3px; padding: 0; border: 0; border-radius: 2px; background: var(--line-2); }
+        .dots button::after { content: ''; position: absolute; inset: -12px 0; }
+        .dots i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: inherit; background: var(--ink); }
+        .dots button.done i { width: 100%; }
+        .dots button.now i { animation: feature-fill var(--feature-dur) linear forwards; }
+        .feature.paused .dots button.now i { animation-play-state: paused; }
+        @keyframes feature-fill { to { width: 100%; } }
+        .feature-pp { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); display: grid; place-items: center; font-size: 12px; }
+        .feature-pp:hover { color: var(--ink); background: var(--surface); }
+        @media (prefers-reduced-motion: reduce) {
+            .dots button.now i { width: 100%; }
+            .feature-pp { display: none; }
+        }
         @media (max-width: 760px) {
             .slide { grid-template-columns: 1fr; gap: 18px; padding: 16px 16px 22px; }
             .slide-art { grid-column: 1; grid-row: 1; }
@@ -590,6 +610,18 @@
         .shelf-row .card-foot { display: none; }
         .shelf-row .card-foot:has(.badge-local) { display: flex; }
         @media (max-width: 600px) { .shelf-row { grid-auto-columns: 78%; gap: 14px; } }
+
+        /* 수업용 줄: 천천히 끝없이 흐름 (같은 카드를 한 번 더 이어 붙여 고리처럼) */
+        .shelf-flow { --gap: 18px; overflow: hidden; padding: 4px 0 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+        .shelf-row.shelf-track { display: flex !important; gap: var(--gap); width: max-content; overflow: visible; scroll-snap-type: none; padding: 0; animation: shelf-flow var(--flow, 120s) linear infinite; }
+        .shelf-track > .card { width: clamp(240px, 25vw, 300px); flex: none; }
+        @keyframes shelf-flow { to { transform: translateX(calc(-50% - var(--gap) / 2)); } }
+        .shelf-flow:hover .shelf-track, .shelf-flow:focus-within .shelf-track, .shelf-flow.hold .shelf-track { animation-play-state: paused; }
+        .section-head .shelf-live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #b08d4f; white-space: nowrap; }
+        .dark .section-head .shelf-live { color: #d8c39a; }
+        .shelf-live b { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: shelf-blink 2s ease-in-out infinite; }
+        @keyframes shelf-blink { 50% { opacity: .25; } }
+        @media (max-width: 600px) { .shelf-flow { --gap: 14px; } .shelf-track > .card { width: 74vw; } }
     </style>
 </head>
 <body>
@@ -647,9 +679,12 @@
           </div>
         </section>
 
-        <section id="feature" class="feature" aria-label="이번 주 추천 앱">
-            <div id="feature-slides" class="slides" tabindex="0"></div>
-            <div id="feature-dots" class="dots"></div>
+        <section id="feature" class="feature" aria-roledescription="carousel" aria-label="이번 주 추천 앱">
+            <div id="feature-slides" class="slides" tabindex="0" aria-live="off"></div>
+            <div class="feature-bar">
+                <div id="feature-dots" class="dots" role="group" aria-label="추천 앱 고르기"></div>
+                <button type="button" id="feature-pp" class="feature-pp" aria-label="자동 넘김 멈추기">❚❚</button>
+            </div>
         </section>
 
         <div class="toolbar">
@@ -1464,6 +1499,16 @@
             return card;
         }
 
+        const FLOW_CATEGORY = '수업용';
+        const FLOW_PX_PER_SEC = 26;
+        const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // 흐르는 속도를 1초에 약 26px로 맞춤(카드 수가 바뀌어도 같은 빠르기)
+        function setFlowSpeed(track) {
+            const half = track.scrollWidth / 2;
+            if (half > 0) track.style.setProperty('--flow', `${(half / FLOW_PX_PER_SEC).toFixed(1)}s`);
+        }
+        window.addEventListener('resize', () => document.querySelectorAll('.shelf-track').forEach(setFlowSpeed));
+
         function renderSection(container, cat, apps, startIndex) {
             const section = el('section', 'section');
             section.style.setProperty('--sc', categoryColors[cat] || categoryColors['기타']);
@@ -1474,6 +1519,37 @@
             section.appendChild(head);
 
             const grid = el('div', 'grid');
+            const ordered = [...apps.filter(a => a.featured), ...apps.filter(a => !a.featured)];
+            // 전체 보기에서 수업용 줄은 천천히 흐르는 줄(움직임 줄이기 설정이면 일반 줄)
+            if (currentFilter === '전체' && cat === FLOW_CATEGORY && !REDUCED_MOTION && apps.length > 3) {
+                const live = el('span', 'shelf-live');
+                live.append(el('b'), '천천히 흐르는 중');
+                head.appendChild(live);
+                const flow = el('div', 'shelf-flow');
+                const track = el('div', 'grid shelf-row shelf-track');
+                track.setAttribute('aria-label', `${cat} 앱 목록`);
+                const addCards = (copy) => ordered.forEach((app, i) => {
+                    const card = createCard(app, startIndex + i);
+                    card.classList.add('in');
+                    const img = card.querySelector('img');
+                    if (img) img.loading = 'eager';
+                    if (copy) {
+                        card.setAttribute('aria-hidden', 'true');
+                        card.querySelectorAll('a, button').forEach(n => n.tabIndex = -1);
+                    }
+                    track.appendChild(card);
+                });
+                addCards(false);
+                addCards(true);
+                flow.appendChild(track);
+                // 손가락으로 누르고 있는 동안 멈춤
+                flow.addEventListener('pointerdown', () => flow.classList.add('hold'));
+                ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => flow.addEventListener(t, () => flow.classList.remove('hold')));
+                section.appendChild(flow);
+                container.appendChild(section);
+                requestAnimationFrame(() => setFlowSpeed(track));
+                return;
+            }
             // 전체 보기에서는 분류별로 옆으로 넘기는 줄(쇼케이스), 한 분류만 볼 때는 바둑판
             if (currentFilter === '전체') {
                 grid.classList.add('shelf-row');
@@ -1493,7 +1569,6 @@
                     if (e.key === 'ArrowLeft') grid.scrollBy({ left: -grid.clientWidth * 0.9, behavior: 'smooth' });
                 });
             }
-            const ordered = [...apps.filter(a => a.featured), ...apps.filter(a => !a.featured)];
             ordered.forEach((app, i) => {
                 const card = createCard(app, startIndex + i);
                 grid.appendChild(card);
@@ -1553,19 +1628,24 @@
             observeCards();
         }
 
-        // 맨 위 추천 배너: featured·pick 앱을 넘겨 보기
+        // 맨 위 추천 배너: featured·pick 앱이 6초마다 저절로 넘어감
+        // 마우스를 올리거나·포커스·⏸ 버튼·화면 밖·다른 탭이면 멈추고, 움직임 줄이기 설정이면 저절로 넘기지 않음
         function renderFeature() {
             const box = document.getElementById('feature');
             const slides = document.getElementById('feature-slides');
             const dots = document.getElementById('feature-dots');
+            const pp = document.getElementById('feature-pp');
             box.classList.toggle('hidden', currentFilter !== '전체' || !!query.trim());
             if (slides.childElementCount) return;
             const picks = PUBLISHED_APPS.filter(a => a.cover && (a.featured || a.pick));
             picks.forEach((app, i) => {
                 const slide = el('article', 'slide');
                 slide.style.setProperty('--c', app.accent || categoryColors[app.category]);
+                slide.setAttribute('aria-roledescription', 'slide');
+                slide.setAttribute('aria-label', `${i + 1} / ${picks.length}`);
                 const art = el('a', 'slide-art');
                 art.href = app.url; art.target = '_blank'; art.rel = 'noopener noreferrer';
+                art.tabIndex = -1;
                 art.setAttribute('aria-label', `${app.name} 열기`);
                 const img = el('img');
                 img.src = `${app.cover}?v=${COVER_VERSION}`; img.alt = ''; img.width = 1200; img.height = 630;
@@ -1580,20 +1660,52 @@
                 slides.appendChild(slide);
                 const dot = el('button');
                 dot.type = 'button';
-                dot.setAttribute('aria-label', `${i + 1}번째 추천`);
-                dot.setAttribute('aria-current', String(i === 0));
-                dot.addEventListener('click', () => slides.scrollTo({ left: i * slides.clientWidth, behavior: 'smooth' }));
+                dot.setAttribute('aria-label', `${i + 1}번째 추천: ${app.name}`);
+                dot.appendChild(el('i'));
                 dots.appendChild(dot);
             });
-            slides.addEventListener('scroll', () => {
-                const i = Math.round(slides.scrollLeft / slides.clientWidth);
-                [...dots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
-            }, { passive: true });
+            const S = [...slides.children], D = [...dots.children];
+            if (!S.length) { box.classList.add('hidden'); return; }
+            let cur = 0, userPaused = REDUCED_MOTION, hover = false, offscreen = false;
+            const show = (i) => {
+                cur = (i + S.length) % S.length;
+                S.forEach((s, k) => { s.classList.toggle('on', k === cur); s.setAttribute('aria-hidden', String(k !== cur)); });
+                D.forEach((d, k) => { d.classList.toggle('done', k < cur); d.classList.remove('now'); d.setAttribute('aria-current', String(k === cur)); });
+                void D[cur].offsetWidth; // 진행 막대를 처음부터 다시 채움
+                D[cur].classList.add('now');
+            };
+            const sync = () => {
+                box.classList.toggle('paused', userPaused || hover || offscreen || document.hidden);
+                pp.textContent = userPaused ? '▶' : '❚❚';
+                pp.setAttribute('aria-label', userPaused ? '자동 넘김 다시 시작' : '자동 넘김 멈추기');
+            };
+            // 진행 막대가 다 차면 다음 앱으로
+            D.forEach((d, k) => d.firstChild.addEventListener('animationend', () => { if (k === cur && S.length > 1) show(cur + 1); }));
+            dots.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(D.indexOf(b)); });
+            pp.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+            box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; sync(); } });
+            box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; sync(); } });
+            box.addEventListener('focusin', () => { hover = true; sync(); });
+            box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget)) { hover = false; sync(); } });
             slides.addEventListener('keydown', (e) => {
-                const n = slides.childElementCount, i = Math.round(slides.scrollLeft / slides.clientWidth);
-                const to = e.key === 'ArrowRight' ? (i + 1) % n : e.key === 'ArrowLeft' ? (i - 1 + n) % n : -1;
-                if (to >= 0) slides.scrollTo({ left: to * slides.clientWidth, behavior: 'smooth' });
+                if (e.key === 'ArrowRight') show(cur + 1);
+                if (e.key === 'ArrowLeft') show(cur - 1);
             });
+            // 휴대폰: 좌우로 밀어 넘기기
+            let x0 = null;
+            slides.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+            slides.addEventListener('pointercancel', () => { x0 = null; });
+            slides.addEventListener('pointerup', (e) => {
+                if (x0 === null) return;
+                const dx = e.clientX - x0; x0 = null;
+                if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+            });
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver((es) => { offscreen = !es[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(box);
+            }
+            document.addEventListener('visibilitychange', sync);
+            show(0);
+            sync();
         }
 
         function render() {
