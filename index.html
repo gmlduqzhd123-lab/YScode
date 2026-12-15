@@ -1486,6 +1486,12 @@
         const TAG_LABELS = { online: '인터넷 필요', login: '로그인 필요', mic: '마이크 필요' };
         const NEW_DAYS = 30;
         const isNewApp = (app) => !!app.added && (Date.now() - Date.parse(app.added)) < NEW_DAYS * 864e5;
+        // 보여 주는 순서: 새로 올라온 앱(최근에 들어온 순) → 맨 앞에 세운 앱(featured) → 나머지
+        function sortApps(list) {
+            const fresh = list.filter(isNewApp).sort((a, b) => b.added.localeCompare(a.added));
+            const rest = list.filter(a => !isNewApp(a));
+            return [...fresh, ...rest.filter(a => a.featured), ...rest.filter(a => !a.featured)];
+        }
 
         function createCard(app, index) {
             const card = el('article', 'card');
@@ -1558,7 +1564,7 @@
         const MOTION_KEY = 'yscode-motion';
         let motionOff = REDUCED_MOTION || storageGet(MOTION_KEY) === 'off';
         // 흐르는 줄: 한 프레임마다 가로 스크롤 위치를 조금씩 옮김.
-        // 끝에 닿으면 2초 멈췄다가 반대 방향으로 돌아감. 사람이 직접 넘기면 2.5초 쉬었다가 그 자리에서 다시 흐름
+        // 모든 줄이 왼쪽 끝(새로 올라온 앱)에서 출발. 끝에 닿으면 2초 멈췄다가 반대 방향으로 돌아감. 사람이 직접 넘기면 2.5초 쉬었다가 그 자리에서 다시 흐름
         // 키보드로 옮긴 포커스만 '멈춤'으로 봄 (휴대폰에서 손가락으로 누른 포커스는 계속 남아 멈춘 채로 있었음)
         const isKeyboardFocus = (n) => { try { return n.matches(':focus-visible'); } catch (e) { return false; } };
         const FLOW_END_PAUSE = 2000;
@@ -1669,7 +1675,7 @@
             section.appendChild(head);
 
             const grid = el('div', 'grid');
-            const ordered = [...apps.filter(a => a.featured), ...apps.filter(a => !a.featured)];
+            const ordered = sortApps(apps);
             // 전체 보기에서는 모든 분류 줄이 천천히 흐름(줄마다 방향 번갈아). 움직임 줄이기 설정이면 일반 줄
             if (currentFilter === '전체' && !REDUCED_MOTION && apps.length > 3) {
                 const nav = makeShelfNav(cat);
@@ -1688,7 +1694,7 @@
                 flow.appendChild(track);
                 section.appendChild(flow);
                 container.appendChild(section);
-                startFlow(flow, FLOW_SPEED[cat] || 24, CATEGORIES.indexOf(cat) % 2 === 1 ? -1 : 1, nav);
+                startFlow(flow, FLOW_SPEED[cat] || 24, 1, nav); // 모든 줄이 맨 앞(새로 올라온 앱)부터 보이게 왼쪽 끝에서 출발
                 return;
             }
             // 전체 보기에서는 분류별로 옆으로 넘기는 줄(쇼케이스), 한 분류만 볼 때는 바둑판
@@ -1754,7 +1760,7 @@
             // 검색 중에는 결과만 평평하게, 아니면 카테고리별 섹션 + 벤토 배치
             if (q) {
                 const grid = el('div', 'grid');
-                apps.forEach((app, i) => grid.appendChild(createCard(app, i)));
+                sortApps(apps).forEach((app, i) => grid.appendChild(createCard(app, i)));
                 container.appendChild(grid);
                 observeCards();
                 return;
