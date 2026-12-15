@@ -379,6 +379,15 @@
       "mode": "static"
     },
     {
+      "name": "수다리 · 다섯 세계의 모험",
+      "repo": "Math-Bridge",
+      "dir": "math-bridge",
+      "serve": "Math-Bridge",
+      "build": "npm ci && npm run build",
+      "root": "dist",
+      "mode": "static"
+    },
+    {
       "name": "마지막 방송까지 8분",
       "repo": "Last-Broad",
       "dir": "last-broad",
