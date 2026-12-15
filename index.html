@@ -1505,6 +1505,8 @@
         const FLOW_SPEED = { '수업용': 26, '업무용': 22, '여가용': 28, '기타': 20 };
         const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         // 흐르는 줄: 한 프레임마다 가로 스크롤 위치를 조금씩 옮김. 사람이 직접 넘기면 2.5초 쉬었다가 그 자리에서 다시 흐름
+        // 키보드로 옮긴 포커스만 '멈춤'으로 봄 (휴대폰에서 손가락으로 누른 포커스는 계속 남아 멈춘 채로 있었음)
+        const isKeyboardFocus = (n) => { try { return n.matches(':focus-visible'); } catch (e) { return false; } };
         const FLOWS = [];
         let flowLast = 0, flowRunning = false;
         function flowLoop(t) {
@@ -1551,7 +1553,7 @@
             flow.addEventListener('wheel', () => hold(), { passive: true });
             flow.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') st.hover = true; });
             flow.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') st.hover = false; });
-            flow.addEventListener('focusin', () => { st.focus = true; });
+            flow.addEventListener('focusin', (e) => { st.focus = isKeyboardFocus(e.target); });
             flow.addEventListener('focusout', () => { st.focus = false; });
             // ‹ › 버튼·화살표 키: 화면 한 폭씩
             const page = (d) => {
@@ -1775,7 +1777,7 @@
             });
             const S = [...slides.children], D = [...dots.children];
             if (!S.length) { box.classList.add('hidden'); return; }
-            let cur = 0, userPaused = REDUCED_MOTION, hover = false, offscreen = false;
+            let cur = 0, userPaused = REDUCED_MOTION, hover = false, focused = false, offscreen = false;
             const show = (i) => {
                 cur = (i + S.length) % S.length;
                 S.forEach((s, k) => { s.classList.toggle('on', k === cur); s.setAttribute('aria-hidden', String(k !== cur)); });
@@ -1784,7 +1786,7 @@
                 D[cur].classList.add('now');
             };
             const sync = () => {
-                box.classList.toggle('paused', userPaused || hover || offscreen || document.hidden);
+                box.classList.toggle('paused', userPaused || hover || focused || offscreen || document.hidden);
                 pp.textContent = userPaused ? '▶' : '❚❚';
                 pp.setAttribute('aria-label', userPaused ? '자동 넘김 다시 시작' : '자동 넘김 멈추기');
             };
@@ -1794,8 +1796,8 @@
             pp.addEventListener('click', () => { userPaused = !userPaused; sync(); });
             box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; sync(); } });
             box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; sync(); } });
-            box.addEventListener('focusin', () => { hover = true; sync(); });
-            box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget)) { hover = false; sync(); } });
+            box.addEventListener('focusin', (e) => { focused = isKeyboardFocus(e.target); sync(); });
+            box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget)) { focused = false; sync(); } });
             slides.addEventListener('keydown', (e) => {
                 if (e.key === 'ArrowRight') show(cur + 1);
                 if (e.key === 'ArrowLeft') show(cur - 1);
