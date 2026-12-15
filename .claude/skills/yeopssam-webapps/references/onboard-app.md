@@ -27,8 +27,18 @@
    },
    ```
    설명(desc)은 카드에서 2줄 안에 들어가게 40자 안팎으로. 길면 "…"으로 잘린다.
-4. 로컬에서 모음집을 띄워 해당 분류 구역에 카드·커버가 보이는지 확인한다(카드 스크린샷).
-5. `apps.json`에 새 앱 한 줄 추가. 마무리는 `git-workflow.md`.
+   - `added: '<오늘 날짜 YYYY-MM-DD>'` 를 꼭 넣는다 → 30일 동안 커버에 **NEW** 표시, 이번 주 추천에 1개씩 먼저 뽑힘.
+   - 해당하면 `tags: ['online', 'login', 'mic']` 중 필요한 것만 넣는다 → 카드에 `인터넷 필요`·`로그인 필요`·`마이크 필요` 표시.
+     `online` = 인터넷이 끊기면 열리지 않는 앱(오프라인 점검에서 ❌), `login` = 로그인·비밀번호가 있어야 쓰는 앱.
+   - 이번 주 추천(배너)은 주마다 자동으로 바뀌므로 따로 고르지 않는다. `featured: true` 는 분류 줄 맨 앞에 세울 때만.
+4. 화면용 커버(webp)와 모음집 글꼴을 다시 만든다(새 글자가 같은 글꼴로 보이게).
+   ```bash
+   /usr/bin/python3 scripts/make-webp.py /home/user/YScode            # covers/<id>.webp, <id>-sm.webp
+   /usr/local/bin/python3 scripts/make-hub-fonts.py /home/user/YScode "$YS_FONT"   # fonts/*-hub.woff2
+   ```
+   `sw.js`의 `CACHE_VERSION` 숫자도 하나 올린다.
+5. 로컬에서 모음집을 띄워 해당 분류 구역에 카드·커버가 보이는지 확인한다(카드 스크린샷).
+6. `apps.json`에 새 앱 한 줄 추가. 마무리는 `git-workflow.md`.
 
 ## 2단계 — 앱을 다른 엽쌤 앱처럼 맞추기
 

@@ -47,10 +47,15 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- 글꼴: 제목 Noto Serif KR(명조) · 본문 Inter + Pretendard · 영문 강조 Instrument Serif -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..500&family=Noto+Serif+KR:wght@600;700&display=swap">
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <!-- 글꼴: 제목 Noto Serif KR(명조) · 본문 Inter + Pretendard · 영문 강조 Instrument Serif
+         한글 글꼴 2개는 모음집에 쓰인 글자만 남긴 가벼운 파일(fonts/). 앱을 넣거나 글을 바꾸면
+         스킬의 scripts/make-hub-fonts.py 로 다시 만든다 -->
+    <link rel="preload" href="fonts/pretendard-hub.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/noto-serif-kr-hub.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:ital,opsz,wght@0,14..32,300..800;1,14..32,300..500&display=swap">
     <style>
+        @font-face { font-family: 'Pretendard Variable'; src: url(fonts/pretendard-hub.woff2) format('woff2'); font-weight: 45 930; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Noto Serif KR'; src: url(fonts/noto-serif-kr-hub.woff2) format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
         :root {
             --bg: #f7f6f3;
             --surface: #ffffff;
@@ -451,6 +456,10 @@
             display: flex; align-items: center; justify-content: flex-end; gap: 8px;
             margin-top: 14px;
         }
+        /* 카드 표시: 새로 들어온 앱(NEW, 들어온 지 30일 안) · 인터넷/로그인/마이크 필요 */
+        .badge-new { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 4px 9px; border-radius: 999px; background: #fafaf9; color: #0c0a09; font-size: 11px; font-weight: 800; letter-spacing: .08em; line-height: 1; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+        .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .card-tags span { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--ink-2); padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line-2); white-space: nowrap; }
         .badge-local { margin-right: auto; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); white-space: nowrap; }
         .go {
             flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
@@ -483,6 +492,8 @@
         .footer a.brand-link:hover { color: var(--accent); }
         .footer .dot { margin: 0 8px; color: var(--ink-3); }
         .footer .copy { font-size: 14px; color: var(--ink-2); }
+        /* 휴대폰에서도 누르기 쉽게 링크 높이를 넉넉히 */
+        .footer a.brand-link, .footer .qr-btn button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; }
         @media (max-width: 600px) { .footer-inner { flex-direction: column; text-align: center; } }
 
         /* ---------- Modal ---------- */
@@ -578,7 +589,8 @@
         .dots button.now i { animation: feature-fill var(--feature-dur) linear forwards; }
         .feature.paused .dots button.now i { animation-play-state: paused; }
         @keyframes feature-fill { to { width: 100%; } }
-        .feature-pp { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); display: grid; place-items: center; font-size: 12px; }
+        .feature-pp { height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .feature-pp .pp-ic { font-size: 10px; letter-spacing: -1px; margin-right: 1px; }
         .feature-pp:hover { color: var(--ink); background: var(--surface); }
         @media (prefers-reduced-motion: reduce) {
             .dots button.now i { width: 100%; }
@@ -680,7 +692,7 @@
             <div id="feature-slides" class="slides" tabindex="0" aria-live="off"></div>
             <div class="feature-bar">
                 <div id="feature-dots" class="dots" role="group" aria-label="추천 앱 고르기"></div>
-                <button type="button" id="feature-pp" class="feature-pp" aria-label="자동 넘김 멈추기">❚❚</button>
+                <button type="button" id="feature-pp" class="feature-pp" aria-pressed="false"><span class="pp-ic" aria-hidden="true">❚❚</span><span class="pp-tx">움직임 멈추기</span></button>
             </div>
         </section>
 
@@ -871,6 +883,7 @@
             },
             {
                 id: 'acapella',
+                tags: ['mic'],
                 cover: 'covers/acapella.jpg',
                 accent: '#10b981',
                 name: '우리 함께 아카펠라',
@@ -972,6 +985,7 @@
             },
             {
                 id: 'thinking',
+                tags: ['online'],
                 cover: 'covers/thinking.jpg',
                 accent: '#3b82f6',
                 name: '생각의 갈림길 AI',
@@ -992,6 +1006,7 @@
             },
             {
                 id: 'ys-reading',
+                tags: ['online'],
                 cover: 'covers/ys-reading.jpg',
                 accent: '#5f7a4f',
                 name: '책숲 · 생각이 자라는 독서 여행',
@@ -1052,7 +1067,7 @@
             },
             {
                 id: 'math-bridge',
-                pick: true,
+                added: '2026-12-15',
                 cover: 'covers/math-bridge.jpg',
                 accent: '#00a389',
                 name: '수다리 · 다섯 세계의 모험',
@@ -1084,6 +1099,7 @@
             },
             {
                 id: 'nicehelperys',
+                tags: ['online'],
                 cover: 'covers/nicehelperys.jpg',
                 accent: '#3b82f6',
                 name: '담임노트',
@@ -1094,6 +1110,7 @@
             },
             {
                 id: 'padlet',
+                tags: ['online'],
                 cover: 'covers/padlet.jpg',
                 accent: '#14b8a6',
                 name: '엽쌤의 패들렛 정리함',
@@ -1104,6 +1121,7 @@
             },
             {
                 id: 'hwp',
+                tags: ['online'],
                 cover: 'covers/hwp.jpg',
                 accent: '#0ea5e9',
                 name: '한글 마감실',
@@ -1124,6 +1142,7 @@
             },
             {
                 id: 'hallyoswim',
+                tags: ['online', 'login'],
                 cover: 'covers/hallyoswim.jpg',
                 accent: '#0ea5e9',
                 name: 'Hallyoswim 수영부 관리',
@@ -1144,6 +1163,7 @@
             },
             {
                 id: 'class-acave',
+                tags: ['online', 'login'],
                 cover: 'covers/class-acave.jpg',
                 accent: '#1f6b51',
                 name: '수업서랍',
@@ -1154,6 +1174,7 @@
             },
             {
                 id: 'ys2027',
+                added: '2026-11-26',
                 cover: 'covers/ys2027.jpg',
                 accent: '#1d4ed8',
                 name: '슬기로운 교직실무',
@@ -1164,6 +1185,7 @@
             },
             {
                 id: 'change-file',
+                added: '2026-11-27',
                 cover: 'covers/change-file.jpg',
                 accent: '#e8590c',
                 name: '툭',
@@ -1174,6 +1196,7 @@
             },
             {
                 id: 'easy-nice',
+                added: '2026-11-27',
                 cover: 'covers/easy-nice.jpg',
                 accent: '#2563eb',
                 name: '나이스 입력 도우미',
@@ -1184,7 +1207,7 @@
             },
             {
                 id: 'up',
-                pick: true,
+                added: '2026-12-05',
                 cover: 'covers/up.jpg',
                 accent: '#16a34a',
                 name: '초등승진 대백과',
@@ -1195,6 +1218,8 @@
             },
             {
                 id: 'research',
+                added: '2026-12-07',
+                tags: ['login'],
                 cover: 'covers/research.jpg',
                 accent: '#3b5bdb',
                 name: '연구대회 작업실',
@@ -1255,6 +1280,8 @@
             },
             {
                 id: 'life-photo',
+                added: '2026-11-20',
+                tags: ['online'],
                 cover: 'covers/life-photo.jpg',
                 accent: '#7862da',
                 name: '상상네컷',
@@ -1265,6 +1292,7 @@
             },
             {
                 id: 'last-broad',
+                added: '2026-11-25',
                 cover: 'covers/last-broad.jpg',
                 accent: '#e0a43a',
                 name: '마지막 방송까지 8분',
@@ -1285,6 +1313,7 @@
             },
             {
                 id: 'acapella-maker',
+                tags: ['online'],
                 cover: 'covers/acascore-ai.jpg',
                 accent: '#8b5cf6',
                 name: 'AcaScore AI',
@@ -1325,6 +1354,7 @@
             },
             {
                 id: 'yd-school',
+                added: '2026-11-23',
                 cover: 'covers/yd-school.jpg',
                 accent: '#c2532f',
                 name: '엽떡스쿨',
@@ -1438,6 +1468,25 @@
         const ARROW_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
         const TRASH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
 
+        // 화면용 커버: webp(카드 640px · 배너 1200px)를 쓰고, 없으면 jpg로 대신 보여 줌
+        // (webp는 스킬의 scripts/make-webp.py 로 covers/*.jpg 에서 만든다)
+        function setCoverImage(img, cover, sizes) {
+            const path = cover.split('?')[0];
+            const jpg = `${cover}${cover.includes('?') ? '&' : '?'}v=${COVER_VERSION}`;
+            if (/\.jpg$/.test(path)) {
+                const base = path.slice(0, -4);
+                img.sizes = sizes;
+                img.srcset = `${base}-sm.webp?v=${COVER_VERSION} 640w, ${base}.webp?v=${COVER_VERSION} 1200w`;
+                img.addEventListener('error', () => { img.removeAttribute('srcset'); img.src = jpg; }, { once: true });
+            }
+            img.src = jpg;
+        }
+        const CARD_SIZES = '(max-width: 600px) 100vw, (max-width: 960px) 50vw, 50vw';
+        const SHELF_SIZES = '(max-width: 600px) 78vw, 300px';
+        const TAG_LABELS = { online: '인터넷 필요', login: '로그인 필요', mic: '마이크 필요' };
+        const NEW_DAYS = 30;
+        const isNewApp = (app) => !!app.added && (Date.now() - Date.parse(app.added)) < NEW_DAYS * 864e5;
+
         function createCard(app, index) {
             const card = el('article', 'card');
             card.style.setProperty('--c', app.accent || categoryColors[app.category] || categoryColors['기타']);
@@ -1467,13 +1516,14 @@
             if (app.cover) {
                 const cover = el('div', 'cover');
                 const img = el('img');
-                img.src = `${app.cover}?v=${COVER_VERSION}`;
+                setCoverImage(img, app.cover, CARD_SIZES);
                 img.alt = '';
                 img.loading = index < 3 ? 'eager' : 'lazy';
                 img.decoding = 'async';
                 img.width = 1200;
                 img.height = 630;
                 cover.appendChild(img);
+                if (isNewApp(app)) cover.appendChild(el('span', 'badge-new', 'NEW'));
                 link.appendChild(cover);
             } else {
                 link.appendChild(el('div', 'cover fallback', app.icon));
@@ -1482,6 +1532,11 @@
             const body = el('div', 'card-body');
             body.appendChild(el('h3', 'card-title', app.name));
             body.appendChild(el('p', 'card-desc', app.desc));
+            if (app.tags && app.tags.length) {
+                const tags = el('div', 'card-tags');
+                app.tags.forEach(t => { if (TAG_LABELS[t]) tags.appendChild(el('span', '', TAG_LABELS[t])); });
+                body.appendChild(tags);
+            }
 
             const foot = el('div', 'card-foot');
             if (app.local) foot.appendChild(el('span', 'badge-local', '내 브라우저'));
@@ -1499,6 +1554,9 @@
         // 줄마다 빠르기(1초에 몇 px)를 조금씩 다르게: 수업용·업무용·여가용·기타
         const FLOW_SPEED = { '수업용': 26, '업무용': 22, '여가용': 28, '기타': 20 };
         const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // '움직임 멈추기' 버튼: 배너와 흐르는 줄을 한꺼번에 멈추고, 이 브라우저에 기억해 둠
+        const MOTION_KEY = 'yscode-motion';
+        let motionOff = REDUCED_MOTION || storageGet(MOTION_KEY) === 'off';
         // 흐르는 줄: 한 프레임마다 가로 스크롤 위치를 조금씩 옮김.
         // 끝에 닿으면 2초 멈췄다가 반대 방향으로 돌아감. 사람이 직접 넘기면 2.5초 쉬었다가 그 자리에서 다시 흐름
         // 키보드로 옮긴 포커스만 '멈춤'으로 봄 (휴대폰에서 손가락으로 누른 포커스는 계속 남아 멈춘 채로 있었음)
@@ -1515,7 +1573,7 @@
                 const max = st.flow.scrollWidth - st.flow.clientWidth;
                 if (max <= 1) continue; // 카드가 한 화면에 다 들어가면 움직이지 않음
                 if (!st.started) { st.started = true; st.pos = st.dir < 0 ? max : 0; st.flow.scrollLeft = st.pos; }
-                if (!st.visible || st.hover || st.focus || st.drag || t < st.userUntil) continue;
+                if (motionOff || !st.visible || st.hover || st.focus || st.drag || t < st.userUntil) continue;
                 st.pos = Math.min(max, Math.max(0, st.pos + st.dir * st.speed * dt));
                 // 끝에 닿으면 잠깐 멈추고 방향을 바꿈
                 if ((st.dir > 0 && st.pos >= max) || (st.dir < 0 && st.pos <= 0)) {
@@ -1623,6 +1681,8 @@
                 ordered.forEach((app, i) => {
                     const card = createCard(app, startIndex + i);
                     card.classList.add('in');
+                    const img = card.querySelector('.cover img');
+                    if (img) img.sizes = SHELF_SIZES;
                     track.appendChild(card);
                 });
                 flow.appendChild(track);
@@ -1709,7 +1769,33 @@
             observeCards();
         }
 
-        // 맨 위 추천 배너: featured·pick 앱이 6초마다 저절로 넘어감
+        // 이번 주 추천 5개: 주(월요일 시작)마다 자동으로 바뀜. 같은 주에는 누가 열어도 같은 5개.
+        // 새로 들어온 앱 1개를 먼저 넣고, 수업용·업무용·여가용·수업용·업무용 순서로 채움
+        function weeklyPicks(count = 5) {
+            const pool = PUBLISHED_APPS.filter(a => a.cover);
+            const week = Math.floor((Date.now() / 864e5 + 3) / 7);
+            let seed = (week * 2654435761) % 4294967296;
+            const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+            const shuffle = (list) => {
+                const a = [...list];
+                for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+                return a;
+            };
+            const picks = [];
+            const fresh = shuffle(pool.filter(isNewApp));
+            if (fresh.length) picks.push(fresh[0]);
+            const lists = {};
+            CATEGORIES.forEach(c => { lists[c] = shuffle(pool.filter(a => a.category === c && !picks.includes(a))); });
+            const order = ['수업용', '업무용', '여가용', '수업용', '업무용', '기타', '여가용', '수업용'];
+            for (const c of order) {
+                if (picks.length >= count) break;
+                const next = lists[c] && lists[c].shift();
+                if (next) picks.push(next);
+            }
+            return picks;
+        }
+
+        // 맨 위 추천 배너: 이번 주 추천 앱이 6초마다 저절로 넘어감
         // 마우스를 올리거나·포커스·⏸ 버튼·화면 밖·다른 탭이면 멈추고, 움직임 줄이기 설정이면 저절로 넘기지 않음
         function renderFeature() {
             const box = document.getElementById('feature');
@@ -1718,7 +1804,7 @@
             const pp = document.getElementById('feature-pp');
             box.classList.toggle('hidden', currentFilter !== '전체' || !!query.trim());
             if (slides.childElementCount) return;
-            const picks = PUBLISHED_APPS.filter(a => a.cover && (a.featured || a.pick));
+            const picks = weeklyPicks();
             picks.forEach((app, i) => {
                 const slide = el('article', 'slide');
                 slide.style.setProperty('--c', app.accent || categoryColors[app.category]);
@@ -1729,11 +1815,12 @@
                 art.tabIndex = -1;
                 art.setAttribute('aria-label', `${app.name} 열기`);
                 const img = el('img');
-                img.src = `${app.cover}?v=${COVER_VERSION}`; img.alt = ''; img.width = 1200; img.height = 630;
+                setCoverImage(img, app.cover, '(max-width: 760px) 92vw, 560px');
+                img.alt = ''; img.width = 1200; img.height = 630;
                 img.loading = i === 0 ? 'eager' : 'lazy'; img.decoding = 'async';
                 art.appendChild(img);
                 const text = el('div', 'slide-text');
-                text.append(el('small', '', `Editor's pick · ${app.category}`), el('h2', '', app.name), el('p', '', app.desc));
+                text.append(el('small', '', `${isNewApp(app) ? 'New · ' : ''}This week · ${app.category}`), el('h2', '', app.name), el('p', '', app.desc));
                 const go = el('a', 'slide-go', '지금 열기 →');
                 go.href = app.url; go.target = '_blank'; go.rel = 'noopener noreferrer';
                 text.appendChild(go);
@@ -1747,7 +1834,7 @@
             });
             const S = [...slides.children], D = [...dots.children];
             if (!S.length) { box.classList.add('hidden'); return; }
-            let cur = 0, userPaused = REDUCED_MOTION, hover = false, focused = false, offscreen = false;
+            let cur = 0, hover = false, focused = false, offscreen = false;
             const show = (i) => {
                 cur = (i + S.length) % S.length;
                 S.forEach((s, k) => { s.classList.toggle('on', k === cur); s.setAttribute('aria-hidden', String(k !== cur)); });
@@ -1756,14 +1843,19 @@
                 D[cur].classList.add('now');
             };
             const sync = () => {
-                box.classList.toggle('paused', userPaused || hover || focused || offscreen || document.hidden);
-                pp.textContent = userPaused ? '▶' : '❚❚';
-                pp.setAttribute('aria-label', userPaused ? '자동 넘김 다시 시작' : '자동 넘김 멈추기');
+                box.classList.toggle('paused', motionOff || hover || focused || offscreen || document.hidden);
+                pp.querySelector('.pp-ic').textContent = motionOff ? '▶' : '❚❚';
+                pp.querySelector('.pp-tx').textContent = motionOff ? '다시 움직이기' : '움직임 멈추기';
+                pp.setAttribute('aria-pressed', String(motionOff));
             };
             // 진행 막대가 다 차면 다음 앱으로
             D.forEach((d, k) => d.firstChild.addEventListener('animationend', () => { if (k === cur && S.length > 1) show(cur + 1); }));
             dots.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(D.indexOf(b)); });
-            pp.addEventListener('click', () => { userPaused = !userPaused; sync(); });
+            pp.addEventListener('click', () => {
+                motionOff = !motionOff;
+                storageSet(MOTION_KEY, motionOff ? 'off' : 'on');
+                sync();
+            });
             box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; sync(); } });
             box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; sync(); } });
             box.addEventListener('focusin', (e) => { focused = isKeyboardFocus(e.target); sync(); });
