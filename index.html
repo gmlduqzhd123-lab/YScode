@@ -520,7 +520,7 @@
         <section id="starter" class="block starter" aria-labelledby="starter-title">
             <div class="block-head">
                 <h2 id="starter-title">처음이라면 이것부터</h2>
-                <p>가입 없이 누르면 바로 체험할 수 있어요</p>
+                <p>먼저 눌러 보기 좋은 대표 앱 4개</p>
             </div>
             <div id="starter-grid" class="grid"></div>
         </section>
@@ -1362,7 +1362,7 @@
             bar.innerHTML = '';
 
             ['전체', ...used].forEach(cat => {
-                const count = cat === '전체' ? apps.length : apps.filter(a => a.category === cat).length;
+                const count = cat === '전체' ? apps.length : apps.filter(a => a.category === cat && !isLocked(a)).length;   // 로그인 필요 앱은 맨 아래 따로 모으므로 분류 숫자에서 뺌
                 const btn = el('button', 'seg');
                 btn.type = 'button';
                 btn.setAttribute('aria-pressed', String(cat === currentFilter));
@@ -1518,7 +1518,7 @@
             // 검색은 분류와 상관없이 전체 앱에서 찾음
             const apps = allApps()
                 .filter(a => q || currentFilter === '전체' || a.category === currentFilter)
-                .filter(a => !q || `${a.name} ${a.desc} ${a.category} ${appTopic(a)} ${whoLabel(appWho(a))}`.toLowerCase().includes(q));
+                .filter(a => !q || `${a.name} ${a.desc} ${a.category} ${appTopic(a)} ${whoLabel(appWho(a))} ${isLocked(a) ? '로그인 필요 초대 전용' : '바로 체험'}`.toLowerCase().includes(q));
 
             container.innerHTML = '';
             container.classList.toggle('hidden', apps.length === 0);
@@ -1543,7 +1543,7 @@
                 renderSection(container, cat, inCat, index);
                 index += inCat.length;
             });
-            if (locked.length) {
+            if (locked.length && currentFilter === '전체') {
                 renderSection(container, '기타', locked, index, { title: '로그인이 필요한 앱', desc: '계정이 있거나 초대받은 분만 쓸 수 있어요', color: '#78716c' });
             }
         }
