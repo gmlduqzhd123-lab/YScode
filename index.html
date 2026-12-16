@@ -212,7 +212,7 @@
         .btn-primary:hover { opacity: .88; }
         .btn-primary:active { transform: scale(.97); }
 
-        /* ---------- 첫 화면 : 한 줄 소개 → 검색 → 무엇을 찾는지 고르는 버튼 3개 ---------- */
+        /* ---------- 첫 화면 : 한 줄 소개 → 검색 ---------- */
         .hero { padding: 44px 0 8px; text-align: center; }
         .hero h1 {
             margin: 0; font-family: var(--title); font-weight: 700;
@@ -236,22 +236,6 @@
             border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 7px; background: var(--surface-2);
         }
         @media (hover: none) { .search kbd { display: none; } }
-        .purpose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 620px; margin: 14px auto 0; }
-        .purpose button {
-            --pc: var(--accent);
-            display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 14px;
-            border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-            text-align: left; transition: border-color .2s, background .2s, transform .2s;
-        }
-        .purpose button:hover { border-color: color-mix(in srgb, var(--pc) 60%, var(--line-2)); background: color-mix(in srgb, var(--pc) 8%, var(--surface)); }
-        .purpose button:active { transform: scale(.98); }
-        .purpose .p-ic {
-            width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; font-size: 20px;
-            background: color-mix(in srgb, var(--pc) 18%, transparent);
-        }
-        .purpose .p-tx { display: flex; flex-direction: column; min-width: 0; }
-        .purpose b { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-        .purpose small { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
         .admin-bar { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; font-size: 13px; color: var(--ink-3); }
         @media (max-width: 600px) {
             .hero { padding: 26px 0 4px; }
@@ -259,12 +243,6 @@
             .search { margin-top: 18px; }
             .search input { height: 50px; font-size: 16px; padding-left: 44px; padding-right: 16px; }
             .search svg { left: 15px; }
-            .purpose { gap: 8px; margin-top: 10px; }
-            .purpose button { flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; text-align: center; }
-            .purpose .p-tx { align-items: center; }
-            .purpose .p-ic { width: 36px; height: 36px; font-size: 18px; }
-            .purpose b { font-size: 13.5px; }
-            .purpose small { font-size: 12px; }
         }
 
         /* ---------- 묶음 제목 (처음이라면 · 이번 주 추천) ---------- */
@@ -505,7 +483,7 @@
     </header>
 
     <main class="wrap" style="flex-grow:1">
-        <!-- 첫 화면: 한 줄 소개 → 검색 → 무엇을 찾는지 고르기 -->
+        <!-- 첫 화면: 한 줄 소개 → 검색 -->
         <section class="hero">
             <h1>수업과 일상을 바꾸는 <span class="nb">작은 웹앱 <span id="app-total">50</span>개</span></h1>
             <p class="lead">현직 초등교사 엽쌤이 직접 만든 웹앱 모음이에요. 설치 없이 누르면 바로 열립니다.</p>
@@ -514,7 +492,6 @@
                 <input id="search" type="search" placeholder="찾는 앱을 검색해 보세요 (예: 수학, 체육)" aria-label="앱 검색" autocomplete="off">
                 <kbd>/</kbd>
             </label>
-            <div id="purpose" class="purpose" role="group" aria-label="무엇을 찾으세요?"></div>
             <div class="admin-bar admin-only hidden">
                 <button type="button" class="btn-primary" onclick="toggleModal('add-app-modal')">새로운 앱 등록하기</button>
                 <span>관리자 모드 · 여기서 추가한 앱은 이 브라우저에만 저장됩니다</span>
@@ -1466,37 +1443,15 @@
             });
         }
 
-        // 맨 위 '무엇을 찾으세요?' 버튼 3개: 누르면 그 분류만 보여 주고 목록으로 내려감
-        const PURPOSES = [
-            { cat: '수업용', icon: '📚', label: '수업에 쓸 것' },
-            { cat: '업무용', icon: '💼', label: '업무 줄일 것' },
-            { cat: '여가용', icon: '🎮', label: '놀아볼 것' },
-        ];
+        // 분류 탭을 누르면 그 분류만 보여 줌 (검색 중이었다면 검색어는 지움)
         function setFilter(cat, scroll) {
             currentFilter = cat;
             if (query) { query = ''; document.getElementById('search').value = ''; }
             render();
             if (scroll) document.getElementById('list').scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
         }
-        function renderPurpose() {
-            const box = document.getElementById('purpose');
-            const apps = allApps();
-            document.getElementById('app-total').textContent = apps.length;
-            box.innerHTML = '';
-            PURPOSES.forEach(p => {
-                const count = apps.filter(a => a.category === p.cat).length;
-                if (!count) return;
-                const btn = el('button');
-                btn.type = 'button';
-                btn.style.setProperty('--pc', categoryColors[p.cat]);
-                const ic = el('span', 'p-ic', p.icon);
-                ic.setAttribute('aria-hidden', 'true');
-                const tx = el('span', 'p-tx');
-                tx.append(el('b', '', p.label), el('small', '', `${p.cat} ${count}개`));
-                btn.append(ic, tx);
-                btn.addEventListener('click', () => setFilter(p.cat, true));
-                box.appendChild(btn);
-            });
+        function renderTotal() {
+            document.getElementById('app-total').textContent = allApps().length;
         }
 
         // '처음이라면 이것부터': 가입 없이 누르면 바로 체험되는 대표 앱. 바꾸려면 아래 id 를 고치면 됨(왼쪽부터 순서대로)
@@ -1597,7 +1552,7 @@
 
         function render() {
             renderFilters();
-            renderPurpose();
+            renderTotal();
             renderStarter();
             renderFeature();
             renderApps();
