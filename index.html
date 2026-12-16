@@ -145,6 +145,13 @@
         }
         .brand small { font-weight: 500; color: var(--ink-3); font-size: 13px; margin-left: 2px; }
         .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        /* 엽쌤스쿨 홈페이지 링크: 설치·QR 버튼 왼쪽 (좁은 화면에서는 자리가 없어 맨 아래에 둠) */
+        .header-link { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-right: 6px; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+        .header-link b { font-weight: 700; color: var(--ink); }
+        .header-link:hover b { color: var(--accent); }
+        @media (max-width: 900px) { .header-link span { display: none; } }
+        @media (max-width: 600px) { .header-link { display: none; } }
+        @media (min-width: 601px) { .footer-brand { display: none; } .footer .copy { margin-left: auto; } }
         .btn-install, .btn-qr {
             display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
             height: 36px; padding: 0 13px 0 11px; border-radius: 10px;
@@ -436,6 +443,7 @@
                 <span><span class="brand-l1">엽쌤의 </span><span class="brand-l2">바이브 코딩</span> <small>교실</small></span>
             </a>
             <div class="header-actions">
+                <a class="header-link" href="https://ysschool.vercel.app/" target="_blank" rel="noopener noreferrer"><b>엽쌤스쿨</b><span>· 경계를 넘어서는 교육</span></a>
                 <button type="button" onclick="toggleModal('add-app-modal')" class="btn-primary admin-only hidden">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                     앱 추가
@@ -572,7 +580,7 @@
     <footer class="footer">
         <div class="wrap">
             <div class="footer-inner">
-                <p style="margin:0">
+                <p class="footer-brand" style="margin:0">
                     <a class="brand-link" href="https://ysschool.vercel.app/" target="_blank" rel="noopener noreferrer">엽쌤스쿨</a><span class="dot">·</span>경계를 넘어서는 교육
                 </p>
                 <p class="copy" style="margin:0"><span id="visit-count" hidden>오늘 <b id="visit-today">0</b>명 · 누적 <b id="visit-total">0</b>명<span class="dot">·</span></span>© <span id="copyright-year">2026</span> 엽쌤. All rights reserved.<span class="qr-btn"> · <button type="button" data-qr>📱 QR로 접속</button></span></p>
