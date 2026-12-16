@@ -1320,7 +1320,7 @@
             bar.innerHTML = '';
 
             ['전체', ...used].forEach(cat => {
-                const count = cat === '전체' ? apps.length : apps.filter(a => a.category === cat && !isLocked(a)).length;   // 로그인 필요 앱은 맨 아래 따로 모으므로 분류 숫자에서 뺌
+                const count = cat === '전체' ? apps.length : apps.filter(a => a.category === cat).length;
                 const btn = el('button', 'seg');
                 btn.type = 'button';
                 btn.setAttribute('aria-pressed', String(cat === currentFilter));
@@ -1463,7 +1463,9 @@
             }
 
             const grid = el('div', 'grid');
-            sortApps(shown).forEach((app, i) => grid.appendChild(createCard(app, startIndex + i, { showCategory: !!opts.title })));
+            // 로그인·초대가 필요한 앱은 같은 분류 안에서 맨 뒤에 둠 (바로 써 볼 수 있는 앱이 먼저)
+            const ordered = sortApps(shown);
+            [...ordered.filter(a => !isLocked(a)), ...ordered.filter(isLocked)].forEach((app, i) => grid.appendChild(createCard(app, startIndex + i)));
             section.appendChild(grid);
             if (!shown.length) section.appendChild(el('p', 'sub-empty', '고른 교과·학년에 맞는 앱이 아직 없어요. 다른 교과나 학년을 눌러 보세요.'));
             container.appendChild(section);
@@ -1493,17 +1495,12 @@
                 return;
             }
             let index = 0;
-            // 로그인·초대가 필요한 앱은 분류 줄에서 빼고 맨 아래에 따로 모음
-            const open = apps.filter(a => !isLocked(a)), locked = apps.filter(isLocked);
             CATEGORIES.forEach(cat => {
-                const inCat = open.filter(a => a.category === cat);
+                const inCat = apps.filter(a => a.category === cat);
                 if (inCat.length === 0) return;
                 renderSection(container, cat, inCat, index);
                 index += inCat.length;
             });
-            if (locked.length && currentFilter === '전체') {
-                renderSection(container, '기타', locked, index, { title: '로그인이 필요한 앱', desc: '계정이 있거나 초대받은 분만 쓸 수 있어요', color: '#78716c' });
-            }
         }
 
         // 분류 탭을 누르면 그 분류만 보여 줌 (검색 중이었다면 검색어는 지움)
