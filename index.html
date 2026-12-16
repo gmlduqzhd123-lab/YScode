@@ -596,7 +596,6 @@
                         <option value="수업용">수업용</option>
                         <option value="업무용">업무용</option>
                         <option value="여가용">여가용</option>
-                        <option value="기타">기타</option>
                     </select>
                 </div>
                 <div class="field">
@@ -948,7 +947,7 @@
                 cover: 'covers/teacher-test.jpg',
                 accent: '#6366f1',
                 name: '초등교직논술 모의고사',
-                category: '기타',
+                category: '업무용',
                 icon: '📝',
                 desc: '랜덤 교육 키워드로 교직논술을 연습하고 논점별 약점을 분석해 주는 모의고사',
                 url: 'https://gmlduqzhd123-lab.github.io/teacher-test/'
@@ -1173,7 +1172,7 @@
                 cover: 'covers/acaraca.jpg',
                 accent: '#8b5cf6',
                 name: 'AcaRaca · 아카펠라 연습실',
-                category: '기타',
+                category: '수업용',
                 icon: '🎶',
                 desc: '곡과 내 파트를 골라 바로 연습하는 아카펠라 팀 연습실 · 시작음 듣기·교육 자료·진도 체크',
                 url: 'https://gmlduqzhd123-lab.github.io/Acaraca/'
@@ -1184,7 +1183,7 @@
                 cover: 'covers/acascore-ai.jpg',
                 accent: '#8b5cf6',
                 name: 'AcaScore AI',
-                category: '기타',
+                category: '수업용',
                 icon: '🎼',
                 desc: '오디오의 BPM·조성·음정을 분석하는 아카펠라 작업실 · 자동 채보 기능 개발 중',
                 url: 'https://gmlduqzhd123-lab.github.io/Acapella-maker/'
@@ -1194,7 +1193,7 @@
                 cover: 'covers/ysschool.jpg',
                 accent: '#38bdf8',
                 name: '엽쌤스쿨 홈페이지',
-                category: '기타',
+                category: '업무용',
                 icon: '🏫',
                 desc: '엽쌤스쿨 | 경계를 넘어서는 교육. 수업 자료, 연구대회 포트폴리오, 블로그',
                 url: 'https://ysschool.vercel.app/'
@@ -1204,7 +1203,7 @@
                 cover: 'covers/volleyball.jpg',
                 accent: '#22c55e',
                 name: '우리 모두 배구왕',
-                category: '기타',
+                category: '수업용',
                 icon: '🏐',
                 desc: '선생님과 함께하는 배구 입문 교실 · 경기 영상, 기초 기술, 포지션과 퀴즈',
                 url: 'https://gmlduqzhd123-lab.github.io/Volleyball/'
@@ -1214,7 +1213,7 @@
                 cover: 'covers/my-home.jpg',
                 accent: '#00A88F',
                 name: '순천집 ZIP',
-                category: '기타',
+                category: '여가용',
                 icon: '🏠',
                 desc: '국토교통부 실거래가로 순천 아파트 매매 가격을 검색·비교',
                 url: 'https://gmlduqzhd123-lab.github.io/My-home/'
@@ -1225,7 +1224,7 @@
                 cover: 'covers/yd-school.jpg',
                 accent: '#c2532f',
                 name: '엽떡스쿨',
-                category: '기타',
+                category: '업무용',
                 icon: '🍡',
                 desc: '엽쌤스쿨과 찰떡쌤이 함께 만든 수업·학급 운영·업무 앱 모음 홈페이지',
                 url: 'https://gmlduqzhd123-lab.github.io/YD_School/'
@@ -1241,12 +1240,11 @@
         let currentFilter = '전체';
         let query = '';
 
-        const CATEGORIES = ['수업용', '업무용', '여가용', '기타'];
+        const CATEGORIES = ['수업용', '업무용', '여가용'];
         const categoryMeta = {
             '수업용': { desc: '교실에서 바로 꺼내 쓰는 수업 도구' },
             '업무용': { desc: '선생님의 일을 덜어 주는 업무 도구' },
             '여가용': { desc: '쉬는 시간과 일상을 채우는 즐거움' },
-            '기타': { desc: '엽쌤스쿨의 다른 공간' },
         };
         const categoryColors = {
             '수업용': '#10b981',
@@ -1255,9 +1253,9 @@
             '기타': '#78716c',
         };
 
-        // 화면에 보이는 분류 이름 ('기타'는 무엇인지 알 수 없어 풀어서 보여 줌)
-        const CAT_LABEL = { '기타': '그 밖에' };
-        const CAT_TITLE = { '기타': '그 밖의 앱·사이트' };
+        // 화면에 보이는 분류 이름을 따로 붙일 때 쓰는 자리 (지금은 분류 이름 그대로 보여 줌)
+        const CAT_LABEL = {};
+        const CAT_TITLE = {};
         const catLabel = (c) => CAT_LABEL[c] || c;
         // 앱마다 주제(수업용은 교과)와 대상: [주제, 대상]. 대상은 [시작 학년, 끝 학년] · 'all'(전 학년) · 'teacher'(교사용) · 'anyone'(누구나)
         const SUBJECTS = ['수학', '체육', '음악', '사회', '국어·독서', '실과', '안전', '마음·친구', '코딩·AI', '학급 도구', '수업 준비'];
@@ -1274,8 +1272,8 @@
             'old-game': ['게임', 'anyone'], 'teacher-game': ['게임', 'anyone'], 'hand-free-game': ['게임', 'anyone'], 'worms': ['게임', 'anyone'],
             'odyssey-run': ['게임', 'anyone'], 'last-broad': ['게임', 'anyone'], '2050ys': ['게임', 'anyone'],
             'ysk-food': ['생활', 'anyone'], 'destiny': ['재미', 'anyone'], 'life-photo': ['사진', 'anyone'],
-            'teacher-test': ['시험 준비', 'teacher'], 'acaraca': ['아카펠라', 'anyone'], 'acapella-maker': ['아카펠라', 'anyone'],
-            'ysschool': ['홈페이지', 'anyone'], 'yd-school': ['홈페이지', 'teacher'], 'volleyball': ['배구', 'anyone'], 'my-home': ['생활', 'anyone'],
+            'teacher-test': ['시험 준비', 'teacher'], 'acaraca': ['음악', 'all'], 'acapella-maker': ['음악', 'all'],
+            'ysschool': ['홈페이지', 'anyone'], 'yd-school': ['홈페이지', 'teacher'], 'volleyball': ['체육', 'all'], 'my-home': ['생활', 'anyone'],
         };
         // 초대받은 사람만 쓸 수 있는 앱 (로그인 필요 표시가 있는 앱과 함께 맨 아래 따로 모음)
         const INVITE_ONLY = ['class-acave'];
@@ -1324,7 +1322,7 @@
                 myApps = Array.isArray(parsed)
                     ? parsed
                         .filter(a => a && typeof a.name === 'string' && isSafeUrl(a.url))
-                        .map(a => CATEGORIES.includes(a.category) ? a : { ...a, category: '기타' })
+                        .map(a => CATEGORIES.includes(a.category) ? a : { ...a, category: '여가용' })
                     : [];
             } catch (e) {
                 myApps = [];
@@ -1335,7 +1333,7 @@
             storageSet(STORAGE_KEY, JSON.stringify(myApps));
         }
 
-        // 카테고리 순서(수업용 → 업무용 → 여가용 → 기타)대로 정렬, 같은 카테고리 안에서는 등록 순서 유지
+        // 카테고리 순서(수업용 → 업무용 → 여가용)대로 정렬, 같은 카테고리 안에서는 등록 순서 유지
         function allApps() {
             const rank = c => {
                 const i = CATEGORIES.indexOf(c);
@@ -1590,7 +1588,7 @@
             if (fresh.length) picks.push(fresh[0]);
             const lists = {};
             CATEGORIES.forEach(c => { lists[c] = shuffle(pool.filter(a => a.category === c && !picks.includes(a))); });
-            const order = ['수업용', '업무용', '여가용', '수업용', '업무용', '기타', '여가용', '수업용'];
+            const order = ['수업용', '업무용', '여가용', '수업용', '업무용', '여가용', '수업용'];
             for (const c of order) {
                 if (picks.length >= count) break;
                 const next = lists[c] && lists[c].shift();
@@ -1695,7 +1693,7 @@
             myApps.push({
                 id: 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
                 name, url, icon,
-                category: CATEGORIES.includes(category) ? category : '기타',
+                category: CATEGORIES.includes(category) ? category : '여가용',
                 desc
             });
             saveMyApps();
