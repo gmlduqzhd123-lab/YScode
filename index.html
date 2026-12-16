@@ -1523,7 +1523,7 @@
         }
 
         // '처음이라면 이것부터': 가입 없이 누르면 바로 체험되는 대표 앱. 바꾸려면 아래 id 를 고치면 됨(왼쪽부터 순서대로)
-        const STARTER_IDS = ['runrun', 'math-survival', 'change-file', 'old-game'];
+        const STARTER_IDS = ['math-bridge', 'for-teacher', 'padlet', '2050ys'];
         const starterApps = () => STARTER_IDS.map(id => PUBLISHED_APPS.find(a => a.id === id)).filter(Boolean);
         const isHome = () => currentFilter === '전체' && !query.trim();   // 분류도 검색도 고르지 않은 첫 화면
         function renderStarter() {
