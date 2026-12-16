@@ -245,41 +245,12 @@
             .search svg { left: 15px; }
         }
 
-        /* ---------- 묶음 제목 (처음이라면 · 이번 주 추천) ---------- */
+        /* ---------- 묶음 제목 (처음이라면) ---------- */
         .block { margin-top: 36px; }
         .block-head { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 14px; }
         .block-head h2 { margin: 0; font-family: var(--title); font-size: 21px; font-weight: 700; letter-spacing: -0.03em; }
         .block-head p { margin: 0; font-size: 14px; color: var(--ink-2); }
         @media (max-width: 600px) { .block { margin-top: 28px; } .block-head h2 { font-size: 19px; } .block-head p { font-size: 13.5px; } }
-
-        /* ---------- 이번 주 추천 : 얇은 배너 한 줄 (저절로 넘어가지 않음, ‹ › 로 넘김) ---------- */
-        .feature .block-head { align-items: center; }
-        .feature-nav { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-        .feature-nav button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--ink); display: grid; place-items: center; font-size: 16px; line-height: 1; }
-        .feature-nav button:hover { background: var(--surface); }
-        .feature .slides { display: grid; touch-action: pan-y; }
-        .slide {
-            grid-area: 1 / 1; display: flex; align-items: center; gap: 20px; padding: 14px 20px 14px 14px; border-radius: 18px;
-            background: radial-gradient(120% 160% at 100% 0, color-mix(in srgb, var(--c) 14%, transparent), transparent 60%), var(--surface);
-            border: 1px solid var(--line);
-            opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s, border-color .2s;
-        }
-        .slide.on { opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s, border-color .2s; }
-        .slide:hover { border-color: color-mix(in srgb, var(--c) 45%, var(--line-2)); }
-        .slide-art { flex: 0 0 210px; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); background: #0b0b0c; }
-        .slide-art img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; }
-        .slide-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-        .slide-text small { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
-        .slide-text strong { font-size: 19px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.35; word-break: keep-all; }
-        .slide-desc { font-size: 14px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .slide-go { flex-shrink: 0; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700; white-space: nowrap; }
-        @media (max-width: 600px) {
-            .slide { gap: 12px; padding: 10px 12px 10px 10px; border-radius: 16px; }
-            .slide-art { flex-basis: 116px; border-radius: 10px; }
-            .slide-text strong { font-size: 15.5px; }
-            .slide-desc { font-size: 12.5px; }
-            .slide-go { display: none; }
-        }
 
         /* ---------- 분류 탭 (스크롤해도 위에 붙어 있음) ---------- */
         .toolbar {
@@ -524,18 +495,6 @@
                 <p>먼저 눌러 보기 좋은 대표 앱 4개</p>
             </div>
             <div id="starter-grid" class="grid"></div>
-        </section>
-
-        <section id="feature" class="block feature" aria-roledescription="carousel" aria-labelledby="feature-title">
-            <div class="block-head">
-                <h2 id="feature-title">이번 주 추천</h2>
-                <div class="feature-nav">
-                    <span id="feature-count" aria-live="polite"></span>
-                    <button type="button" id="feature-prev" aria-label="이전 추천 앱">‹</button>
-                    <button type="button" id="feature-next" aria-label="다음 추천 앱">›</button>
-                </div>
-            </div>
-            <div id="feature-slides" class="slides"></div>
         </section>
 
         <div id="list" class="toolbar">
@@ -1571,94 +1530,10 @@
             picks.forEach((app, i) => grid.appendChild(createCard(app, i, { showCategory: true })));
         }
 
-        // 이번 주 추천 5개: 주(월요일 시작)마다 자동으로 바뀜. 같은 주에는 누가 열어도 같은 5개.
-        // 새로 들어온 앱 1개를 먼저 넣고, 수업용·업무용·여가용·수업용·업무용 순서로 채움 ('처음이라면'에 있는 앱은 뺌)
-        function weeklyPicks(count = 5) {
-            const pool = PUBLISHED_APPS.filter(a => a.cover && !STARTER_IDS.includes(a.id) && !isLocked(a));
-            const week = Math.floor((Date.now() / 864e5 + 3) / 7);
-            let seed = (week * 2654435761) % 4294967296;
-            const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-            const shuffle = (list) => {
-                const a = [...list];
-                for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-                return a;
-            };
-            const picks = [];
-            const fresh = shuffle(pool.filter(isNewApp));
-            if (fresh.length) picks.push(fresh[0]);
-            const lists = {};
-            CATEGORIES.forEach(c => { lists[c] = shuffle(pool.filter(a => a.category === c && !picks.includes(a))); });
-            const order = ['수업용', '업무용', '여가용', '수업용', '업무용', '여가용', '수업용'];
-            for (const c of order) {
-                if (picks.length >= count) break;
-                const next = lists[c] && lists[c].shift();
-                if (next) picks.push(next);
-            }
-            return picks;
-        }
-
-        // 이번 주 추천: 얇은 배너 한 줄. 저절로 넘어가지 않고 ‹ › 버튼·좌우로 밀기·화살표 키로 넘김
-        let featureCount = -1;
-        function renderFeature() {
-            const box = document.getElementById('feature');
-            const slides = document.getElementById('feature-slides');
-            box.classList.toggle('hidden', !isHome() || featureCount === 0);
-            if (featureCount !== -1) return;
-            const picks = weeklyPicks();
-            featureCount = picks.length;
-            if (!picks.length) { box.classList.add('hidden'); return; }
-            picks.forEach((app, i) => {
-                const slide = el('a', 'slide');
-                slide.href = app.url; slide.target = '_blank'; slide.rel = 'noopener noreferrer';
-                slide.draggable = false;
-                slide.style.setProperty('--c', app.accent || categoryColors[app.category]);
-                const art = el('span', 'slide-art');
-                const img = el('img');
-                setCoverImage(img, app.cover, '(max-width: 600px) 116px, 210px');
-                img.alt = ''; img.width = 1200; img.height = 630; img.draggable = false;
-                img.loading = i === 0 ? 'eager' : 'lazy'; img.decoding = 'async';
-                art.appendChild(img);
-                const text = el('span', 'slide-text');
-                text.append(el('small', '', `${isNewApp(app) ? '새로 나온 앱 · ' : ''}${[catLabel(app.category), appTopic(app)].filter(Boolean).join(' · ')}`), el('strong', '', app.name), el('span', 'slide-desc', app.desc));
-                const go = el('span', 'slide-go', '열기 →');
-                go.setAttribute('aria-hidden', 'true');
-                slide.append(art, text, go);
-                slides.appendChild(slide);
-            });
-            const S = [...slides.children];
-            const count = document.getElementById('feature-count');
-            let cur = 0;
-            const show = (i) => {
-                cur = (i + S.length) % S.length;
-                S.forEach((s, k) => { s.classList.toggle('on', k === cur); s.setAttribute('aria-hidden', String(k !== cur)); s.tabIndex = k === cur ? 0 : -1; });
-                count.textContent = `${cur + 1} / ${S.length}`;
-            };
-            document.getElementById('feature-prev').addEventListener('click', () => show(cur - 1));
-            document.getElementById('feature-next').addEventListener('click', () => show(cur + 1));
-            if (S.length < 2) box.querySelector('.feature-nav').classList.add('hidden');
-            slides.addEventListener('keydown', (e) => {
-                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                show(cur + (e.key === 'ArrowRight' ? 1 : -1));
-                S[cur].focus();
-            });
-            // 휴대폰: 좌우로 밀어 넘기기 (밀었을 때는 앱이 열리지 않게)
-            let x0 = null, swiped = false;
-            slides.addEventListener('pointerdown', (e) => { x0 = e.clientX; swiped = false; });
-            slides.addEventListener('pointercancel', () => { x0 = null; });
-            slides.addEventListener('pointerup', (e) => {
-                if (x0 === null) return;
-                const dx = e.clientX - x0; x0 = null;
-                if (Math.abs(dx) > 40) { swiped = true; show(cur + (dx < 0 ? 1 : -1)); }
-            });
-            slides.addEventListener('click', (e) => { if (swiped) { e.preventDefault(); swiped = false; } }, true);
-            show(0);
-        }
-
         function render() {
             renderFilters();
             renderTotal();
             renderStarter();
-            renderFeature();
             renderApps();
         }
 
@@ -1667,7 +1542,6 @@
             // 검색은 전체에서 찾으므로 분류 탭을 '전체'로 돌려 둠
             if (query.trim() && currentFilter !== '전체') { currentFilter = '전체'; renderFilters(); }
             renderStarter();
-            renderFeature();
             renderApps();
         });
 
