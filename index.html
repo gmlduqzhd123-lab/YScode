@@ -1803,19 +1803,17 @@
         if (thisYear > 2026) document.getElementById('copyright-year').textContent = `2026–${thisYear}`;
 
         // --- 방문자 수 (오늘 · 누적) ---
-        // 같은 브라우저는 하루에 한 번만 셉니다. 개인정보는 보내지 않고, 실패하면 숫자를 숨긴 채 둡니다.
+        // 모음집을 열 때마다(새로고침 포함) 1씩 올립니다. 개인정보는 보내지 않고, 실패하면 숫자를 숨긴 채 둡니다.
         (function () {
             const API = 'https://ntemfsikgobacnqaanqm.supabase.co/rest/v1/rpc/record_visit';
             const KEY = 'sb_publishable_GWXaH4aW3pKe4osXNMBW8Q_O7aek5tc';
-            const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
             const isLive = location.hostname === 'gmlduqzhd123-lab.github.io';
-            const count = isLive && !navigator.webdriver && storageGet('ys-visit-day') !== today;
+            const count = isLive && !navigator.webdriver;
             fetch(API, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', apikey: KEY },
                 body: JSON.stringify({ p_count: count })
             }).then(res => res.ok ? res.json() : Promise.reject()).then(data => {
-                if (count) storageSet('ys-visit-day', today);
                 document.getElementById('visit-today').textContent = Number(data.today).toLocaleString('ko-KR');
                 document.getElementById('visit-total').textContent = Number(data.total).toLocaleString('ko-KR');
                 document.getElementById('visit-count').hidden = false;
