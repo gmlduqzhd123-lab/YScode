@@ -2,7 +2,7 @@
 // 어두운 바탕 + 색 번짐, 왼쪽 큰 제목(둘째 줄은 강조색), 오른쪽 둥근 큰 타일 + 작은 타일 4개.
 // 사용: node make-cover.cjs --out covers/xxx.jpg --line1 "지도안" --line2 "대백과" [--line3 "Remake"]
 //        --color "#10b981" (강조색) --main "📚" 또는 --main-img path.png --minis "📝,🔍,🏫,📄" 또는 --mini-imgs a.png,b.png,c.png,d.png
-// 같은 그림을 og-image.jpg(공유 미리보기)로도 쓴다.
+// 같은 그림을 og-image.jpg(공유 미리보기)로도 쓴다. 제목이 길면 그림과 겹치지 않게 글자 크기를 자동으로 줄인다.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const a={};for(let i=2;i<process.argv.length;i+=2)a[process.argv[i].replace(/^--/,'')]=process.argv[i+1];
 const uri=p=>'data:image/png;base64,'+fs.readFileSync(p).toString('base64');
@@ -22,5 +22,8 @@ h1{position:absolute;left:84px;top:50%;transform:translateY(-50%);margin:0;color
 .mini{position:absolute;width:96px;height:96px;border-radius:24px;background:rgba(20,22,30,.85);border:2px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(0,0,0,.4);font-size:54px}
 </style><div class="bg"></div><h1>${title}</h1><div class="tile">${main}</div>${minis.slice(0,4).map((m,i)=>`<div class="mini" style="left:${pos[i][0]};top:${pos[i][1]};transform:rotate(${pos[i][2]}deg)">${m}</div>`).join('')}`;
 (async()=>{const b=await chromium.launch({executablePath:process.env.YS_CHROMIUM||'/opt/pw-browsers/chromium'});const p=await b.newPage({viewport:{width:1200,height:630}});
-await p.setContent(html);await p.waitForTimeout(600);fs.mkdirSync(path.dirname(path.resolve(a.out)),{recursive:true});
+await p.setContent(html);await p.waitForTimeout(600);
+// 제목이 길면 오른쪽 그림(작은 타일은 700px부터)과 겹치지 않을 때까지 글자를 줄인다
+await p.evaluate(()=>{const h=document.querySelector('h1');let f=parseFloat(getComputedStyle(h).fontSize);while(h.getBoundingClientRect().right>676&&f>56){f-=2;h.style.fontSize=f+'px';h.style.letterSpacing=(-4*f/118)+'px';}});
+fs.mkdirSync(path.dirname(path.resolve(a.out)),{recursive:true});
 await p.screenshot({path:a.out,type:'jpeg',quality:85});await b.close();console.log('cover saved:',a.out);})();

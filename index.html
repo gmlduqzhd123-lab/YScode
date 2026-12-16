@@ -145,6 +145,13 @@
         }
         .brand small { font-weight: 500; color: var(--ink-3); font-size: 13px; margin-left: 2px; }
         .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        /* 엽쌤스쿨 홈페이지 링크: 설치·QR 버튼 왼쪽 (좁은 화면에서는 자리가 없어 맨 아래에 둠) */
+        .header-link { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; margin-right: 6px; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+        .header-link b { font-weight: 700; color: var(--ink); }
+        .header-link:hover b { color: var(--accent); }
+        @media (max-width: 900px) { .header-link span { display: none; } }
+        @media (max-width: 600px) { .header-link { display: none; } }
+        @media (min-width: 601px) { .footer-brand { display: none; } .footer .copy { margin-left: auto; } }
         .btn-install, .btn-qr {
             display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
             height: 36px; padding: 0 13px 0 11px; border-radius: 10px;
@@ -436,6 +443,7 @@
                 <span><span class="brand-l1">엽쌤의 </span><span class="brand-l2">바이브 코딩</span> <small>교실</small></span>
             </a>
             <div class="header-actions">
+                <a class="header-link" href="https://ysschool.vercel.app/" target="_blank" rel="noopener noreferrer"><b>엽쌤스쿨</b><span>· 경계를 넘어서는 교육</span></a>
                 <button type="button" onclick="toggleModal('add-app-modal')" class="btn-primary admin-only hidden">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                     앱 추가
@@ -572,7 +580,7 @@
     <footer class="footer">
         <div class="wrap">
             <div class="footer-inner">
-                <p style="margin:0">
+                <p class="footer-brand" style="margin:0">
                     <a class="brand-link" href="https://ysschool.vercel.app/" target="_blank" rel="noopener noreferrer">엽쌤스쿨</a><span class="dot">·</span>경계를 넘어서는 교육
                 </p>
                 <p class="copy" style="margin:0"><span id="visit-count" hidden>오늘 <b id="visit-today">0</b>명 · 누적 <b id="visit-total">0</b>명<span class="dot">·</span></span>© <span id="copyright-year">2026</span> 엽쌤. All rights reserved.<span class="qr-btn"> · <button type="button" data-qr>📱 QR로 접속</button></span></p>
@@ -981,7 +989,7 @@
                 cover: 'covers/class-acave.jpg',
                 accent: '#1f6b51',
                 name: '수업서랍',
-                category: '업무용',
+                category: '수업용',
                 icon: '🗄️',
                 desc: '6학년 수업·업무 자료를 검색하고 수업별 모음으로 정리 (초대받은 교사 전용)',
                 url: 'https://class-acave.vercel.app/'
@@ -1320,7 +1328,7 @@
             bar.innerHTML = '';
 
             ['전체', ...used].forEach(cat => {
-                const count = cat === '전체' ? apps.length : apps.filter(a => a.category === cat && !isLocked(a)).length;   // 로그인 필요 앱은 맨 아래 따로 모으므로 분류 숫자에서 뺌
+                const count = cat === '전체' ? apps.length : apps.filter(a => a.category === cat).length;
                 const btn = el('button', 'seg');
                 btn.type = 'button';
                 btn.setAttribute('aria-pressed', String(cat === currentFilter));
@@ -1463,7 +1471,9 @@
             }
 
             const grid = el('div', 'grid');
-            sortApps(shown).forEach((app, i) => grid.appendChild(createCard(app, startIndex + i, { showCategory: !!opts.title })));
+            // 로그인·초대가 필요한 앱은 같은 분류 안에서 맨 뒤에 둠 (바로 써 볼 수 있는 앱이 먼저)
+            const ordered = sortApps(shown);
+            [...ordered.filter(a => !isLocked(a)), ...ordered.filter(isLocked)].forEach((app, i) => grid.appendChild(createCard(app, startIndex + i)));
             section.appendChild(grid);
             if (!shown.length) section.appendChild(el('p', 'sub-empty', '고른 교과·학년에 맞는 앱이 아직 없어요. 다른 교과나 학년을 눌러 보세요.'));
             container.appendChild(section);
@@ -1493,17 +1503,12 @@
                 return;
             }
             let index = 0;
-            // 로그인·초대가 필요한 앱은 분류 줄에서 빼고 맨 아래에 따로 모음
-            const open = apps.filter(a => !isLocked(a)), locked = apps.filter(isLocked);
             CATEGORIES.forEach(cat => {
-                const inCat = open.filter(a => a.category === cat);
+                const inCat = apps.filter(a => a.category === cat);
                 if (inCat.length === 0) return;
                 renderSection(container, cat, inCat, index);
                 index += inCat.length;
             });
-            if (locked.length && currentFilter === '전체') {
-                renderSection(container, '기타', locked, index, { title: '로그인이 필요한 앱', desc: '계정이 있거나 초대받은 분만 쓸 수 있어요', color: '#78716c' });
-            }
         }
 
         // 분류 탭을 누르면 그 분류만 보여 줌 (검색 중이었다면 검색어는 지움)
@@ -1518,7 +1523,7 @@
         }
 
         // '처음이라면 이것부터': 가입 없이 누르면 바로 체험되는 대표 앱. 바꾸려면 아래 id 를 고치면 됨(왼쪽부터 순서대로)
-        const STARTER_IDS = ['runrun', 'math-survival', 'change-file', 'old-game'];
+        const STARTER_IDS = ['math-bridge', 'for-teacher', 'padlet', '2050ys'];
         const starterApps = () => STARTER_IDS.map(id => PUBLISHED_APPS.find(a => a.id === id)).filter(Boolean);
         const isHome = () => currentFilter === '전체' && !query.trim();   // 분류도 검색도 고르지 않은 첫 화면
         function renderStarter() {
