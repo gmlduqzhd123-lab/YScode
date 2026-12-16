@@ -400,6 +400,7 @@
         .footer a.brand-link:hover { color: var(--accent); }
         .footer .dot { margin: 0 8px; color: var(--ink-3); }
         .footer .copy { font-size: 14px; color: var(--ink-2); }
+        #visit-count b { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
         /* 휴대폰에서도 누르기 쉽게 링크 높이를 넉넉히 */
         .footer a.brand-link, .footer .qr-btn button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; }
         @media (max-width: 600px) { .footer-inner { flex-direction: column; text-align: center; } }
@@ -616,7 +617,7 @@
                 <p style="margin:0">
                     <a class="brand-link" href="https://ysschool.vercel.app/" target="_blank" rel="noopener noreferrer">엽쌤스쿨</a><span class="dot">·</span>경계를 넘어서는 교육
                 </p>
-                <p class="copy" style="margin:0">© <span id="copyright-year">2026</span> 엽쌤. All rights reserved.<span class="qr-btn"> · <button type="button" data-qr>📱 QR로 접속</button></span></p>
+                <p class="copy" style="margin:0"><span id="visit-count" hidden>오늘 <b id="visit-today">0</b>명 · 누적 <b id="visit-total">0</b>명<span class="dot">·</span></span>© <span id="copyright-year">2026</span> 엽쌤. All rights reserved.<span class="qr-btn"> · <button type="button" data-qr>📱 QR로 접속</button></span></p>
             </div>
         </div>
     </footer>
@@ -1800,6 +1801,26 @@
         // --- 저작권 연도 자동 표시 (2026 → 2026–올해) ---
         const thisYear = new Date().getFullYear();
         if (thisYear > 2026) document.getElementById('copyright-year').textContent = `2026–${thisYear}`;
+
+        // --- 방문자 수 (오늘 · 누적) ---
+        // 같은 브라우저는 하루에 한 번만 셉니다. 개인정보는 보내지 않고, 실패하면 숫자를 숨긴 채 둡니다.
+        (function () {
+            const API = 'https://ntemfsikgobacnqaanqm.supabase.co/rest/v1/rpc/record_visit';
+            const KEY = 'sb_publishable_GWXaH4aW3pKe4osXNMBW8Q_O7aek5tc';
+            const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+            const isLive = location.hostname === 'gmlduqzhd123-lab.github.io';
+            const count = isLive && !navigator.webdriver && storageGet('ys-visit-day') !== today;
+            fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', apikey: KEY },
+                body: JSON.stringify({ p_count: count })
+            }).then(res => res.ok ? res.json() : Promise.reject()).then(data => {
+                if (count) storageSet('ys-visit-day', today);
+                document.getElementById('visit-today').textContent = Number(data.today).toLocaleString('ko-KR');
+                document.getElementById('visit-total').textContent = Number(data.total).toLocaleString('ko-KR');
+                document.getElementById('visit-count').hidden = false;
+            }).catch(() => { /* 숫자 없이 그대로 둠 */ });
+        })();
 
         // --- Initialize ---
         loadMyApps();
