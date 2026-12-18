@@ -407,6 +407,14 @@
       "dir": "yd_school",
       "serve": "YD_School",
       "mode": "static"
+    },
+    {
+      "name": "달빛 항로",
+      "repo": "Splender",
+      "dir": "Splender",
+      "serve": "Splender",
+      "root": ".",
+      "mode": "static"
     }
   ]
 }
