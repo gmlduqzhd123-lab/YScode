@@ -252,7 +252,7 @@
             .search svg { left: 15px; }
         }
 
-        /* ---------- 묶음 제목 (처음이라면) ---------- */
+        /* ---------- 묶음 제목 (신규 업데이트) ---------- */
         .block { margin-top: 36px; }
         .block-head { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 14px; }
         .block-head h2 { margin: 0; font-family: var(--title); font-size: 21px; font-weight: 700; letter-spacing: -0.03em; }
@@ -496,12 +496,12 @@
             </div>
         </section>
 
-        <section id="starter" class="block starter" aria-labelledby="starter-title">
+        <section id="recent" class="block recent" aria-labelledby="recent-title">
             <div class="block-head">
-                <h2 id="starter-title">처음이라면 이것부터</h2>
-                <p>먼저 눌러 보기 좋은 대표 앱 4개</p>
+                <h2 id="recent-title">신규 업데이트</h2>
+                <p>새로 올라온 웹앱부터 차례대로</p>
             </div>
-            <div id="starter-grid" class="grid"></div>
+            <div id="recent-grid" class="grid"></div>
         </section>
 
         <div id="list" class="toolbar">
@@ -1375,7 +1375,7 @@
         }
 
         // 카드 하나: 커버 그림 + 이름 + 설명 두 줄 + 표시(인터넷·로그인·마이크 필요)
-        // showCategory: '처음이라면' 줄처럼 분류가 섞여 있을 때 어느 분류인지 함께 보여 줌
+        // showCategory: '신규 업데이트' 줄처럼 분류가 섞여 있을 때 어느 분류인지 함께 보여 줌
         function createCard(app, index, opts = {}) {
             const card = el('article', 'card');
             card.style.setProperty('--c', app.accent || categoryColors[app.category] || categoryColors['기타']);
@@ -1532,14 +1532,15 @@
             document.getElementById('app-total').textContent = allApps().length;
         }
 
-        // '처음이라면 이것부터': 가입 없이 누르면 바로 체험되는 대표 앱. 바꾸려면 아래 id 를 고치면 됨(왼쪽부터 순서대로)
-        const STARTER_IDS = ['math-bridge', 'for-teacher', 'padlet', '2050ys'];
-        const starterApps = () => STARTER_IDS.map(id => PUBLISHED_APPS.find(a => a.id === id)).filter(Boolean);
+        // '신규 업데이트': added 날짜가 최근인 앱부터 RECENT_COUNT 개 (새 앱을 넣을 때 added 날짜만 적으면 자동으로 맨 앞에 옴)
+        const RECENT_COUNT = 4;
+        const recentApps = () => PUBLISHED_APPS.filter(a => a.added)
+            .sort((a, b) => b.added.localeCompare(a.added)).slice(0, RECENT_COUNT);
         const isHome = () => currentFilter === '전체' && !query.trim();   // 분류도 검색도 고르지 않은 첫 화면
-        function renderStarter() {
-            const box = document.getElementById('starter');
-            const grid = document.getElementById('starter-grid');
-            const picks = starterApps();
+        function renderRecent() {
+            const box = document.getElementById('recent');
+            const grid = document.getElementById('recent-grid');
+            const picks = recentApps();
             box.classList.toggle('hidden', !isHome() || !picks.length);
             if (grid.childElementCount) return;
             picks.forEach((app, i) => grid.appendChild(createCard(app, i, { showCategory: true })));
@@ -1548,7 +1549,7 @@
         function render() {
             renderFilters();
             renderTotal();
-            renderStarter();
+            renderRecent();
             renderApps();
         }
 
@@ -1556,7 +1557,7 @@
             query = e.target.value;
             // 검색은 전체에서 찾으므로 분류 탭을 '전체'로 돌려 둠
             if (query.trim() && currentFilter !== '전체') { currentFilter = '전체'; renderFilters(); }
-            renderStarter();
+            renderRecent();
             renderApps();
         });
 
