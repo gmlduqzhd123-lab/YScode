@@ -395,6 +395,14 @@
       "mode": "static"
     },
     {
+      "name": "엽쌤스쿨배 글쓰기 대회",
+      "repo": "Writing-Contest",
+      "dir": "writing-contest",
+      "build": "npm ci && npx next build",
+      "mode": "next",
+      "port": 3300
+    },
+    {
       "name": "마지막 방송까지 8분",
       "repo": "Last-Broad",
       "dir": "last-broad",

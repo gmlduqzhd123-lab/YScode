@@ -16,14 +16,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta property="og:type" content="website">
     <meta property="og:title" content="엽쌤의 바이브 코딩 교실">
-    <meta property="og:description" content="수업과 일상을 바꾸는 작은 웹앱 52가지 · 설치 없이 바로 열려요">
+    <meta property="og:description" content="수업과 일상을 바꾸는 작은 웹앱 53가지 · 설치 없이 바로 열려요">
     <meta property="og:site_name" content="엽쌤스쿨">
     <meta property="og:image" content="https://gmlduqzhd123-lab.github.io/YScode/og-image.jpg?v=20261218">
     <meta property="og:image:secure_url" content="https://gmlduqzhd123-lab.github.io/YScode/og-image.jpg?v=20261218">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="엽쌤의 바이브 코딩 교실 — 웹앱 52가지">
+    <meta property="og:image:alt" content="엽쌤의 바이브 코딩 교실 — 웹앱 53가지">
     <meta property="og:url" content="https://gmlduqzhd123-lab.github.io/YScode/">
     <meta property="og:locale" content="ko_KR">
     <meta name="twitter:card" content="summary_large_image">
@@ -483,7 +483,7 @@
     <main class="wrap" style="flex-grow:1">
         <!-- 첫 화면: 한 줄 소개 → 검색 -->
         <section class="hero">
-            <h1>수업과 일상을 바꾸는 <span class="nb">작은 웹앱 <span id="app-total">52</span>개</span></h1>
+            <h1>수업과 일상을 바꾸는 <span class="nb">작은 웹앱 <span id="app-total">53</span>개</span></h1>
             <p class="lead">현직 초등교사 엽쌤이 직접 만든 웹앱 모음이에요. 설치 없이 누르면 바로 열립니다.</p>
             <label class="search">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -909,6 +909,18 @@
                 url: 'https://gmlduqzhd123-lab.github.io/Grade-2/'
             },
             {
+                id: 'writing-contest',
+                added: '2026-12-22',
+                tags: ['login'],
+                cover: 'covers/writing-contest.jpg',
+                accent: '#d9a02b',
+                name: '엽쌤스쿨배 글쓰기 대회',
+                category: '수업용',
+                icon: '🏆',
+                desc: '글감 고르기부터 상호 심사·시상식·작품집까지, 우리 반 글쓰기 대회를 한 번에',
+                url: 'https://writing-contest-ys.vercel.app/'
+            },
+            {
                 id: 'for-teacher',
                 featured: true,
                 cover: 'covers/for-teacher.jpg',
@@ -1250,7 +1262,7 @@
         const APP_INFO = {
             'grade-2': ['교과 복습', [2, 2]], 'math-bridge': ['수학', [3, 6]], 'math-survival': ['수학', [1, 6]], 'thinking': ['수학', [3, 3]], 'math-marvel': ['수학', 'all'],
             'asian-game': ['체육', 'all'], 'physical': ['체육', 'all'], 'acapella': ['음악', 'all'], 'history': ['사회', [5, 5]],
-            'ys-reading': ['국어·독서', 'all'], 'cooking': ['실과', [5, 6]], 'fire-safety': ['안전', 'all'], 'halloween': ['안전', 'all'],
+            'writing-contest': ['국어·독서', [3, 6]], 'ys-reading': ['국어·독서', 'all'], 'cooking': ['실과', [5, 6]], 'fire-safety': ['안전', 'all'], 'halloween': ['안전', 'all'],
             'heart-connecting': ['마음·친구', [5, 6]], 'escape-class': ['마음·친구', [3, 6]], 'vibe-for-u': ['코딩·AI', [5, 6]], 'code-cart': ['코딩·AI', 'all'],
             'runrun': ['학급 도구', 'all'], 'bingo': ['학급 도구', 'all'], 'translation': ['수업 준비', 'teacher'], 'everything-class': ['수업 준비', 'teacher'],
             'for-teacher': ['교직 실무', 'teacher'], 'ys2027': ['교직 실무', 'teacher'], 'nicehelperys': ['생기부·나이스', 'teacher'], 'easy-nice': ['생기부·나이스', 'teacher'],
