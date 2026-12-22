@@ -388,6 +388,13 @@
       "mode": "static"
     },
     {
+      "name": "2학년 복습",
+      "repo": "Grade-2",
+      "dir": "Grade-2",
+      "serve": "Grade-2",
+      "mode": "static"
+    },
+    {
       "name": "마지막 방송까지 8분",
       "repo": "Last-Broad",
       "dir": "last-broad",
