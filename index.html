@@ -902,10 +902,10 @@
                 added: '2026-12-22',
                 cover: 'covers/grade-2.jpg',
                 accent: '#2b8a57',
-                name: '2학년 복습',
+                name: '1~2학년 복습',
                 category: '수업용',
                 icon: '✏️',
-                desc: '2학년 국어·수학·통합 교과를 전자칠판 퀴즈·빙고로 함께, 태블릿으로 혼자 복습',
+                desc: '1~2학년 국어·수학·통합 교과를 전자칠판 퀴즈·빙고로 함께, 태블릿으로 혼자 복습',
                 url: 'https://gmlduqzhd123-lab.github.io/Grade-2/'
             },
             {
@@ -1233,7 +1233,7 @@
 
         // 관리자 모드에서 추가한 앱 (이 브라우저에만 저장)
         // 커버 이미지를 바꾸면 이 숫자를 올려 주세요. 주소가 바뀌어 휴대폰에 저장된 옛 이미지 대신 새 이미지를 받아요.
-        const COVER_VERSION = '20261009b';
+        const COVER_VERSION = '20261223';
 
         const STORAGE_KEY = 'YEOP_VIBE_MY_APPS';
         let myApps = [];
@@ -1260,7 +1260,7 @@
         // 앱마다 주제(수업용은 교과)와 대상: [주제, 대상]. 대상은 [시작 학년, 끝 학년] · 'all'(전 학년) · 'teacher'(교사용) · 'anyone'(누구나)
         const SUBJECTS = ['교과 복습', '수학', '체육', '음악', '사회', '국어·독서', '실과', '안전', '마음·친구', '코딩·AI', '학급 도구', '수업 준비'];
         const APP_INFO = {
-            'grade-2': ['교과 복습', [2, 2]], 'math-bridge': ['수학', [3, 6]], 'math-survival': ['수학', [1, 6]], 'thinking': ['수학', [3, 3]], 'math-marvel': ['수학', 'all'],
+            'grade-2': ['교과 복습', [1, 2]], 'math-bridge': ['수학', [3, 6]], 'math-survival': ['수학', [1, 6]], 'thinking': ['수학', [3, 3]], 'math-marvel': ['수학', 'all'],
             'asian-game': ['체육', 'all'], 'physical': ['체육', 'all'], 'acapella': ['음악', 'all'], 'history': ['사회', [5, 5]],
             'writing-contest': ['국어·독서', [3, 6]], 'ys-reading': ['국어·독서', 'all'], 'cooking': ['실과', [5, 6]], 'fire-safety': ['안전', 'all'], 'halloween': ['안전', 'all'],
             'heart-connecting': ['마음·친구', [5, 6]], 'escape-class': ['마음·친구', [3, 6]], 'vibe-for-u': ['코딩·AI', [5, 6]], 'code-cart': ['코딩·AI', 'all'],
