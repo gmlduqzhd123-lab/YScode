@@ -430,6 +430,14 @@
       "serve": "Splender",
       "root": ".",
       "mode": "static"
+    },
+    {
+      "name": "학교자율시간 신청서 점검기",
+      "repo": "School-Free",
+      "dir": "school-free",
+      "serve": "School-Free",
+      "root": ".",
+      "mode": "static"
     }
   ]
 }
