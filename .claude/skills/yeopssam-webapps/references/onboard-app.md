@@ -31,7 +31,7 @@
    - `index.html` 의 `APP_INFO` 에 `'<id>': ['<주제>', <대상>]` 한 줄을 넣는다 → 카드의 `주제 · 대상` 줄. 수업용은 주제에 `SUBJECTS` 의 교과 이름을 쓴다(새 교과면 `SUBJECTS` 에도 추가). 대상은 `[시작 학년, 끝 학년]` · `'all'`(전 학년) · `'teacher'`(교사용) · `'anyone'`(누구나). `login` 표시가 있거나 `INVITE_ONLY` 에 넣은 앱은 같은 분류의 맨 뒤에 🔒 표시와 함께 놓인다.
    - 해당하면 `tags: ['online', 'login', 'mic']` 중 필요한 것만 넣는다 → 카드에 `인터넷 필요`·`로그인 필요`·`마이크 필요` 표시.
      `online` = 인터넷이 끊기면 열리지 않는 앱(오프라인 점검에서 ❌), `login` = 로그인·비밀번호가 있어야 쓰는 앱.
-   - `featured: true` 는 분류 줄 맨 앞에 세울 때만.
+   - 카드 순서는 `added` 와 마지막 수정일(`updates.js`) 중 최근 것부터다. 수정일은 `updates.yml` 이 2시간마다 모으므로 손대지 않는다. github.io 가 아닌 앱은 `scripts/collect-updates.mjs` 의 `REPOS` 에 저장소를 한 줄 넣는다. `featured` 는 날짜가 같을 때만 앞선다.
 4. 화면용 커버(webp)와 모음집 글꼴을 다시 만든다(새 글자가 같은 글꼴로 보이게).
    ```bash
    /usr/bin/python3 scripts/make-webp.py /home/user/YScode            # covers/<id>.webp, <id>-sm.webp

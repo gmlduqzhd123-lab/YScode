@@ -587,6 +587,7 @@
         </div>
     </footer>
 
+    <script src="updates.js"></script>
     <script>
         function storageGet(key) {
             try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -1423,12 +1424,10 @@
         const CARD_SIZES = '(max-width: 600px) 46vw, (max-width: 960px) 31vw, 280px';
         const NEW_DAYS = 30;
         const isNewApp = (app) => !!app.added && (Date.now() - Date.parse(app.added)) < NEW_DAYS * 864e5;
-        // 보여 주는 순서: 새로 올라온 앱(최근에 들어온 순) → 맨 앞에 세운 앱(featured) → 나머지
-        function sortApps(list) {
-            const fresh = list.filter(isNewApp).sort((a, b) => b.added.localeCompare(a.added));
-            const rest = list.filter(a => !isNewApp(a));
-            return [...fresh, ...rest.filter(a => a.featured), ...rest.filter(a => !a.featured)];
-        }
+        // 보여 주는 순서: 추가된 날과 마지막으로 고친 날(updates.js, 2시간마다 자동 갱신) 가운데 더 최근 것부터
+        const UPDATES = window.YS_UPDATES || {};
+        const freshness = (app) => Math.max(Date.parse(`${app.added}T00:00:00+09:00`) || 0, Date.parse(UPDATES[app.id]) || 0);
+        const sortApps = (list) => [...list].sort((a, b) => freshness(b) - freshness(a) || !!b.featured - !!a.featured);
 
         // 카드 하나: 커버 그림 + 이름 + 설명 두 줄 + 표시(인터넷·로그인·마이크 필요)
         // showCategory: '신규 업데이트' 줄처럼 분류가 섞여 있을 때 어느 분류인지 함께 보여 줌
@@ -1588,10 +1587,9 @@
             document.getElementById('app-total').textContent = allApps().length;
         }
 
-        // '신규 업데이트': added 날짜가 최근인 앱부터 RECENT_COUNT 개 (새 앱을 넣을 때 added 날짜만 적으면 자동으로 맨 앞에 옴)
+        // '신규 업데이트': 최근에 추가되거나 고친 앱부터 RECENT_COUNT 개
         const RECENT_COUNT = 4;
-        const recentApps = () => PUBLISHED_APPS.filter(a => a.added)
-            .sort((a, b) => b.added.localeCompare(a.added)).slice(0, RECENT_COUNT);
+        const recentApps = () => sortApps(PUBLISHED_APPS).filter(freshness).slice(0, RECENT_COUNT);
         const isHome = () => currentFilter === '전체' && !query.trim();   // 분류도 검색도 고르지 않은 첫 화면
         function renderRecent() {
             const box = document.getElementById('recent');

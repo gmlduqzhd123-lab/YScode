@@ -1,0 +1,44 @@
+name: 앱 수정일 모으기
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  push:
+    branches: [main]
+    paths: ['index.html', 'scripts/collect-updates.mjs', '.github/workflows/updates.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: updates
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/collect-updates.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 달라졌을 때만 올리고 게시 요청
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add updates.js
+          if git diff --cached --quiet; then echo "달라진 것 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "앱 수정일 갱신"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # 자동 작업이 올린 커밋은 Pages를 스스로 깨우지 않을 수 있어 직접 요청한다.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
