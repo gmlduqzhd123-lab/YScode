@@ -446,6 +446,14 @@
       "serve": "VocaPang",
       "root": ".",
       "mode": "static"
+    },
+    {
+      "name": "우리말 원정대",
+      "repo": "RPG",
+      "dir": "RPG",
+      "serve": "RPG/urimal",
+      "root": "urimal",
+      "mode": "static"
     }
   ]
 }
