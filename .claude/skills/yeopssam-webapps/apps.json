@@ -438,6 +438,14 @@
       "serve": "School-Free",
       "root": ".",
       "mode": "static"
+    },
+    {
+      "name": "보카팡! VocaPang",
+      "repo": "VocaPang",
+      "dir": "VocaPang",
+      "serve": "VocaPang",
+      "root": ".",
+      "mode": "static"
     }
   ]
 }
