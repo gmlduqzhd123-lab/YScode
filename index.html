@@ -254,6 +254,8 @@
 
         /* ---------- 묶음 제목 (신규 업데이트) ---------- */
         .block { margin-top: 36px; }
+        #recent { scroll-margin-top: 80px; }
+        #apps-grid { scroll-margin-top: 146px; }
         .block-head { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 14px; }
         .block-head h2 { margin: 0; font-family: var(--title); font-size: 21px; font-weight: 700; letter-spacing: -0.03em; }
         .block-head p { margin: 0; font-size: 14px; color: var(--ink-2); }
@@ -1400,7 +1402,7 @@
                 btn.type = 'button';
                 btn.setAttribute('aria-pressed', String(cat === currentFilter));
                 btn.append(catLabel(cat), el('span', 'n', String(count)));
-                btn.addEventListener('click', () => setFilter(cat, false));
+                btn.addEventListener('click', () => setFilter(cat, false, true));
                 bar.appendChild(btn);
             });
         }
@@ -1516,7 +1518,7 @@
 
         // 분류 한 묶음: 제목 줄 + 한눈에 보이는 바둑판 (옆으로 흐르지 않음)
         // 수업용은 교과 · 학년으로 좁혀 볼 수 있음
-        function renderSection(container, cat, apps, startIndex, opts = {}) {
+        function renderSection(container, cat, apps, opts = {}) {
             const section = el('section', 'section');
             section.style.setProperty('--sc', opts.color || categoryColors[cat] || categoryColors['기타']);
             const head = el('div', 'section-head');
@@ -1541,7 +1543,7 @@
             const grid = el('div', 'grid');
             // 로그인·초대가 필요한 앱은 같은 분류 안에서 맨 뒤에 둠 (바로 써 볼 수 있는 앱이 먼저)
             const ordered = sortApps(shown);
-            [...ordered.filter(a => !isLocked(a)), ...ordered.filter(isLocked)].forEach((app, i) => grid.appendChild(createCard(app, startIndex + i)));
+            [...ordered.filter(a => !isLocked(a)), ...ordered.filter(isLocked)].forEach((app, i) => grid.appendChild(createCard(app, i, { showCategory: opts.showCategory })));
             section.appendChild(grid);
             if (!shown.length) section.appendChild(el('p', 'sub-empty', '고른 교과·학년에 맞는 앱이 아직 없어요. 다른 교과나 학년을 눌러 보세요.'));
             container.appendChild(section);
@@ -1561,7 +1563,7 @@
             emptyState.classList.toggle('hidden', apps.length !== 0);
             if (apps.length === 0) return;
 
-            // 검색 중에는 결과만 한 묶음으로, 아니면 분류별 묶음
+            // 검색 중에는 결과만 한 묶음으로, 분류를 고르면 그 분류만
             if (q) {
                 const head = el('p', 'result-head');
                 head.append(el('b', '', `‘${query.trim()}’`), ` 검색 결과 ${apps.length}개`);
@@ -1570,20 +1572,22 @@
                 container.append(head, grid);
                 return;
             }
-            let index = 0;
-            CATEGORIES.forEach(cat => {
-                const inCat = apps.filter(a => a.category === cat);
-                if (inCat.length === 0) return;
-                renderSection(container, cat, inCat, index);
-                index += inCat.length;
+            if (currentFilter !== '전체') return renderSection(container, currentFilter, apps);
+            // 전체: 분류를 섞어 최근 순서로. 바로 위 '신규 업데이트'에 나온 앱은 되풀이하지 않음
+            const above = recentApps().map(a => a.id);
+            renderSection(container, '전체', apps.filter(a => !above.includes(a.id)), {
+                title: '그 밖의 앱', desc: '분류에 상관없이 최근 순서로', color: 'var(--ink-3)', showCategory: true
             });
         }
 
         // 분류 탭을 누르면 그 분류만 보여 줌 (검색 중이었다면 검색어는 지움)
-        function setFilter(cat, scroll) {
+        function setFilter(cat, scroll, fromTab) {
             currentFilter = cat;
             if (query) { query = ''; document.getElementById('search').value = ''; }
             render();
+            // 아래로 내려온 채 탭을 누르면 고른 목록의 첫 줄부터 보여 줌 ('전체'는 신규 업데이트부터)
+            const first = document.getElementById(cat === '전체' ? 'recent' : 'apps-grid');
+            if (fromTab && first.getBoundingClientRect().top < 80) first.scrollIntoView({ behavior: 'instant', block: 'start' });
             if (scroll) document.getElementById('list').scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
         }
         function renderTotal() {
