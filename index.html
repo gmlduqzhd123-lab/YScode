@@ -1427,7 +1427,10 @@
         // 보여 주는 순서: 추가된 날과 마지막으로 고친 날(updates.js, 2시간마다 자동 갱신) 가운데 더 최근 것부터
         const UPDATES = window.YS_UPDATES || {};
         const freshness = (app) => Math.max(Date.parse(`${app.added}T00:00:00+09:00`) || 0, Date.parse(UPDATES[app.id]) || 0);
-        const sortApps = (list) => [...list].sort((a, b) => freshness(b) - freshness(a) || !!b.featured - !!a.featured);
+        // 날짜와 상관없이 항상 맨 앞에 두는 앱
+        const PINNED = ['ysschool'];
+        const isPinned = (app) => PINNED.includes(app.id);
+        const sortApps = (list) => [...list].sort((a, b) => isPinned(b) - isPinned(a) || freshness(b) - freshness(a) || !!b.featured - !!a.featured);
 
         // 카드 하나: 커버 그림 + 이름 + 설명 두 줄 + 표시(인터넷·로그인·마이크 필요)
         // showCategory: '신규 업데이트' 줄처럼 분류가 섞여 있을 때 어느 분류인지 함께 보여 줌
@@ -1587,7 +1590,7 @@
             document.getElementById('app-total').textContent = allApps().length;
         }
 
-        // '신규 업데이트': 최근에 추가되거나 고친 앱부터 RECENT_COUNT 개
+        // '신규 업데이트': 고정한 앱(PINNED) 다음에 최근에 추가되거나 고친 앱, 모두 RECENT_COUNT 개
         const RECENT_COUNT = 4;
         const recentApps = () => sortApps(PUBLISHED_APPS).filter(freshness).slice(0, RECENT_COUNT);
         const isHome = () => currentFilter === '전체' && !query.trim();   // 분류도 검색도 고르지 않은 첫 화면
