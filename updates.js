@@ -5,7 +5,7 @@ window.YS_UPDATES = {
  "ysk-food": "2026-12-24T11:44:26Z",
  "acapella": "2026-12-27T08:14:20Z",
  "asian-game": "2026-12-22T11:11:44Z",
- "physical": "2026-12-28T03:31:00Z",
+ "physical": "2026-12-28T13:28:44Z",
  "history": "2026-12-25T05:15:09Z",
  "math-survival": "2026-12-24T02:19:32Z",
  "fire-safety": "2026-10-30T17:18:14Z",
@@ -23,7 +23,7 @@ window.YS_UPDATES = {
  "everything-class": "2026-12-02T17:37:07Z",
  "math-bridge": "2026-12-24T13:14:24Z",
  "grade-2": "2026-12-23T05:54:07Z",
- "writing-contest": "2026-12-26T07:29:28Z",
+ "writing-contest": "2026-12-28T13:41:42Z",
  "for-teacher": "2026-12-26T01:52:17Z",
  "teacher-test": "2026-12-27T08:14:45Z",
  "padlet": "2026-12-25T01:38:44Z",
@@ -53,7 +53,8 @@ window.YS_UPDATES = {
  "moonlit": "2026-12-26T02:19:22Z",
  "yd-school": "2026-12-26T13:07:55Z",
  "school-free": "2026-12-27T14:53:39Z",
- "vocapang": "2026-12-27T14:44:03Z",
+ "vocapang": "2026-12-28T14:14:03Z",
  "urimal": "2026-12-28T07:18:59Z",
- "math-comic": "2026-12-28T11:49:58Z"
+ "math-comic": "2026-12-28T12:29:43Z",
+ "four-panels": "2026-12-28T14:15:17Z"
 };
