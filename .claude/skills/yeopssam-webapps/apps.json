@@ -454,6 +454,13 @@
       "serve": "RPG/urimal",
       "root": "urimal",
       "mode": "static"
+    },
+    {
+      "name": "우리 학교 지하에 12층이 있다고?!",
+      "repo": "Math-Comic-Book",
+      "dir": "Math-Comic-Book",
+      "serve": "Math-Comic-Book",
+      "mode": "static"
     }
   ]
 }
