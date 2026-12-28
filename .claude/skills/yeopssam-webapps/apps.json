@@ -468,6 +468,13 @@
       "dir": "Korean-5-Grade-Comic",
       "serve": "Korean-5-Grade-Comic",
       "mode": "static"
+    },
+    {
+      "name": "오타 몬스터",
+      "repo": "Korean-Comic-Book",
+      "dir": "Korean-Comic-Book",
+      "serve": "Korean-Comic-Book",
+      "mode": "static"
     }
   ]
 }
