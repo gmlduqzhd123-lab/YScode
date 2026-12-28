@@ -461,6 +461,13 @@
       "dir": "Math-Comic-Book",
       "serve": "Math-Comic-Book",
       "mode": "static"
+    },
+    {
+      "name": "내일 네 컷",
+      "repo": "Korean-5-Grade-Comic",
+      "dir": "Korean-5-Grade-Comic",
+      "serve": "Korean-5-Grade-Comic",
+      "mode": "static"
     }
   ]
 }
