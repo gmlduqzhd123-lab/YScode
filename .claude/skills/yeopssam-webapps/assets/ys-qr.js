@@ -49,13 +49,13 @@
         img.src = root.getAttribute('data-qr-src') || new URL('qr.svg', location.href).href; // 이 앱 폴더의 파일(오프라인에서도 뜸)
         img.alt = appName() + ' 주소 QR 코드';
         function close() {
-            document.removeEventListener('keydown', onKey);
+            document.removeEventListener('keydown', onKey, true);
             back.remove();
             if (last && last.focus) last.focus();
         }
-        function onKey(e) { if (e.key === 'Escape') close(); }
+        function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
         back.addEventListener('click', function (e) { if (e.target === back || e.target.closest('.yq-close')) close(); });
-        document.addEventListener('keydown', onKey);
+        document.addEventListener('keydown', onKey, true);
         document.body.appendChild(back);
         back.querySelector('.yq-close').focus();
     }
