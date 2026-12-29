@@ -475,6 +475,13 @@
       "dir": "Korean-Comic-Book",
       "serve": "Korean-Comic-Book",
       "mode": "static"
+    },
+    {
+      "name": "오벤저스 유니버스",
+      "repo": "5vengers",
+      "dir": "5vengers",
+      "serve": "5vengers",
+      "mode": "static"
     }
   ]
 }
