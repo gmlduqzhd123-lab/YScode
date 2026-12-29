@@ -28,7 +28,7 @@ window.YS_UPDATES = {
  "teacher-test": "2026-12-27T08:14:45Z",
  "padlet": "2026-12-25T01:38:44Z",
  "hwp": "2026-12-15T23:21:50Z",
- "making-film": "2026-12-29T12:02:00Z",
+ "making-film": "2026-12-29T21:12:44Z",
  "hallyoswim": "2026-12-27T13:44:40Z",
  "lesson-plan": "2026-12-22T09:56:18Z",
  "class-acave": "2026-12-23T05:47:20Z",
@@ -44,7 +44,7 @@ window.YS_UPDATES = {
  "odyssey-run": "2026-12-22T04:02:26Z",
  "life-photo": "2026-11-29T14:23:08Z",
  "last-broad": "2026-12-24T01:50:18Z",
- "2050ys": "2026-12-29T11:16:33Z",
+ "2050ys": "2026-12-29T15:06:16Z",
  "acaraca": "2026-12-27T08:14:20Z",
  "acapella-maker": "2026-12-15T23:22:03Z",
  "ysschool": "2026-12-24T09:42:04Z",
@@ -56,7 +56,7 @@ window.YS_UPDATES = {
  "vocapang": "2026-12-28T14:14:03Z",
  "urimal": "2026-12-29T07:37:33Z",
  "math-comic": "2026-12-29T09:53:56Z",
- "four-panels": "2026-12-29T09:53:53Z",
- "typo-monster": "2026-12-29T06:55:31Z",
+ "four-panels": "2026-12-29T12:54:05Z",
+ "typo-monster": "2026-12-29T12:40:47Z",
  "ovengers": "2026-12-29T12:09:02Z"
 };
