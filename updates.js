@@ -5,7 +5,7 @@ window.YS_UPDATES = {
  "ysk-food": "2026-12-24T11:44:26Z",
  "acapella": "2026-12-27T08:14:20Z",
  "asian-game": "2026-12-22T11:11:44Z",
- "physical": "2026-12-28T13:28:44Z",
+ "physical": "2026-12-28T22:45:04Z",
  "history": "2026-12-25T05:15:09Z",
  "math-survival": "2026-12-24T02:19:32Z",
  "fire-safety": "2026-10-30T17:18:14Z",
@@ -54,8 +54,8 @@ window.YS_UPDATES = {
  "yd-school": "2026-12-26T13:07:55Z",
  "school-free": "2026-12-27T14:53:39Z",
  "vocapang": "2026-12-28T14:14:03Z",
- "urimal": "2026-12-28T07:18:59Z",
- "math-comic": "2026-12-28T14:59:32Z",
- "four-panels": "2026-12-28T15:55:28Z",
- "typo-monster": "2026-12-28T16:09:22Z"
+ "urimal": "2026-12-29T02:44:31Z",
+ "math-comic": "2026-12-29T01:51:02Z",
+ "four-panels": "2026-12-28T23:36:55Z",
+ "typo-monster": "2026-12-28T22:48:59Z"
 };
