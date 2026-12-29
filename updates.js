@@ -54,8 +54,8 @@ window.YS_UPDATES = {
  "yd-school": "2026-12-26T13:07:55Z",
  "school-free": "2026-12-27T14:53:39Z",
  "vocapang": "2026-12-28T14:14:03Z",
- "urimal": "2026-12-29T02:44:31Z",
- "math-comic": "2026-12-29T01:51:02Z",
- "four-panels": "2026-12-28T23:36:55Z",
- "typo-monster": "2026-12-28T22:48:59Z"
+ "urimal": "2026-12-29T07:37:33Z",
+ "math-comic": "2026-12-29T09:53:56Z",
+ "four-panels": "2026-12-29T09:53:53Z",
+ "typo-monster": "2026-12-29T06:55:31Z"
 };
