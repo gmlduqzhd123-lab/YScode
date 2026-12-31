@@ -482,6 +482,14 @@
       "dir": "5vengers",
       "serve": "5vengers",
       "mode": "static"
+    },
+    {
+      "name": "스윔플랜",
+      "repo": "Swim-Plan",
+      "dir": "swim-plan",
+      "serve": "Swim-Plan",
+      "root": "docs",
+      "mode": "static"
     }
   ]
 }
