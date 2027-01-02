@@ -403,7 +403,7 @@
       "port": 3300
     },
     {
-      "name": "마지막 방송까지 8분",
+      "name": "한려 FM, 정답이 먼저 나갔다",
       "repo": "Last-Broad",
       "dir": "last-broad",
       "serve": "Last-Broad",
