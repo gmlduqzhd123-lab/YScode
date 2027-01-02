@@ -22,7 +22,7 @@
        name: '지도안 대백과',
        category: '업무용',
        icon: '📚',
-       desc: '학년·교과·단원으로 찾는 초등·유아 지도안 1,700여 개 · 한글 파일 분석까지',
+       desc: '학년·교과·단원으로 찾는 초등·유아 지도안 1,900여 개',
        url: 'https://gmlduqzhd123-lab.github.io/lesson-plan/'
    },
    ```
